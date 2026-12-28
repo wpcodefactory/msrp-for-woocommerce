@@ -2,21 +2,22 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: MSRP (RRP) Pricing for WooCommerce 2.1.2\n"
+"Project-Id-Version: MSRP (RRP) Pricing for WooCommerce 2.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/msrp-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-23T12:43:17+00:00\n"
+"POT-Creation-Date: 2026-12-28T10:39:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: msrp-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 #: msrp-for-woocommerce.php
-#: includes/settings/class-alg-wc-msrp-settings-general.php:50
+#: includes/class-alg-wc-msrp-admin-page.php:53
+#: includes/settings/class-alg-wc-msrp-settings-general.php:55
 msgid "MSRP (RRP) Pricing for WooCommerce"
 msgstr ""
 
@@ -27,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: msrp-for-woocommerce.php
-#: includes/settings/class-alg-wc-msrp-settings-general.php:52
+#: includes/settings/class-alg-wc-msrp-settings-general.php:57
 msgid "Save and display product MSRP in WooCommerce."
 msgstr ""
 
@@ -41,471 +42,685 @@ msgstr ""
 msgid "https://wpfactory.com/"
 msgstr ""
 
+#. Translators: %s: Version number.
+#: includes/class-alg-wc-msrp-admin-page.php:68
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:73
+msgid "Documentation"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:74
+msgid "Support"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:77
+msgid "Settings sections"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:105
+msgid "You will need MSRP (RRP) Pricing for WooCommerce Pro for this option."
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:106
+msgid "Pro"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:119
+msgid "Write your own MSRP text for each place"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:120
+msgid "Total savings in the cart and at the checkout"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:121
+msgid "Savings on orders and in emails"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:122
+msgid "A different MSRP per country or currency"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:123
+msgid "Show the MSRP to chosen user roles only"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:124
+msgid "Set MSRPs by category or tag, with rounding"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:125
+msgid "Note the source and date of each MSRP"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:130
+msgid "Do more with Pro"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-admin-page.php:132
+msgid "Get the Pro version"
+msgstr ""
+
 #: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:71
-#: includes/class-alg-wc-msrp-core.php:627
-#: includes/class-alg-wc-msrp-core.php:750
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:115
+#: includes/class-alg-wc-msrp-core.php:879
+#: includes/class-alg-wc-msrp-core.php:1065
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:123
 msgid "Action failed. Please refresh the page and retry."
 msgstr ""
 
 #: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:76
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:120
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:128
 msgid "Wrong user role."
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:272
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:280
 msgid "Prices updated successfully!"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:275
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:587
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:283
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:538
 msgid "No products."
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:292
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:333
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:300
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:367
 msgid "MSRP Bulk Price Converter Tool"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:293
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:301
 msgid "MSRP Bulk Price Converter"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:330
-msgid "MSRP Admin & Advanced settings"
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:331
+#: includes/settings/class-alg-wc-msrp-settings-general.php:25
+msgid "General"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:337
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:332
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:25
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:41
+msgid "Cart"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:333
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:25
+msgid "Countries & Currencies"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:334
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:36
+msgid "Admin & Advanced"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:368
+msgid "Sets the MSRP of many products at once, calculated from their prices. Preview first: nothing is saved until you click \"Change prices\"."
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:375
 msgid "General Options"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:374
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:379
+msgid "<strong>Multiply</strong> all product prices by"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:394
+msgid "<strong>Add</strong> to all product prices"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:408
 msgid "Base Price"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:379
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:412
 msgid "Regular prices only"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:382
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:413
 msgid "Sale prices only"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:390
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:418
+msgid "Keep existing MSRPs"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:422
+msgid "Only change products that have no MSRP"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:430
 msgid "Products"
 msgstr ""
 
-#. Translators: %s: Plugin link.
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:397
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:444
-#, php-format
-msgid "You will need %s plugin to change values in this section."
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:434
+msgid "Products <strong>category</strong>"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:437
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:444
+msgid "Products <strong>tag</strong>"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:456
 msgid "Final Price Correction"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:455
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:460
 msgid "Rounding function"
 msgstr ""
 
 #: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:464
 #: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:654
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:402
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:467
 msgid "None"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:467
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:465
 msgid "Round"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:470
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:466
 msgid "Floor"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:473
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:467
 msgid "Ceil"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:483
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:473
+msgid "Rounding <strong>coefficient</strong>"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:485
 msgid "Ignored if \"Rounding function\" is set to \"None\"."
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:506
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:485
+msgid "For example, 0.05 rounds to the nearest 0.05."
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:490
+msgid "<strong>\"Pretty prices\"</strong> threshold"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:502
 msgid "Ignored if set to zero."
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:533
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:502
+msgid "Prices below it end in .99, other prices end in 9."
+msgstr ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:514
 msgid "Preview prices"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:541
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:521
 msgid "Change prices"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:542
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:522
 msgid "There is no undo for this action."
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:542
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:220
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:522
 msgid "Are you sure?"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:544
-#: includes/settings/class-alg-wc-settings-msrp.php:78
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:524
+#: includes/settings/class-alg-wc-settings-msrp.php:208
 msgid "Reset"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:553
-msgid "Results"
-msgstr ""
+#. Translators: %d: Number of prices.
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:541
+#, php-format
+msgid "Preview: %d price. Nothing is saved yet."
+msgid_plural "Preview: %d prices. Nothing is saved yet."
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:561
+#. Translators: %d: Number of prices.
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:544
+#, php-format
+msgid "Results: %d price"
+msgid_plural "Results: %d prices"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:554
 msgid "Product"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:562
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:555
 msgid "Categories"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:563
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:556
 msgid "Tags"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:564
-msgid "Price Type"
-msgstr ""
-
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:565
-msgid "Original Price"
-msgstr ""
-
-#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:566
-msgid "Modified Price"
+#: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:557
+msgid "Price"
 msgstr ""
 
 #: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:632
 msgid "Any"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:273
-#: includes/class-alg-wc-msrp-core.php:387
-#: includes/class-alg-wc-msrp-core.php:474
-#: includes/class-alg-wc-msrp.php:242
-#: includes/class-alg-wc-msrp.php:243
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:308
+#: includes/class-alg-wc-msrp-core.php:278
+#: includes/class-alg-wc-msrp.php:264
+#: includes/class-alg-wc-msrp.php:265
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:363
+#: includes/settings/class-alg-wc-msrp-settings-general.php:67
 #: includes/settings/class-alg-wc-settings-msrp.php:26
 msgid "MSRP"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:389
+#: includes/class-alg-wc-msrp-core.php:320
+#: includes/settings/class-alg-wc-msrp-settings-general.php:83
+msgid "Price suggested by the manufacturer"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-core.php:534
+#: includes/pro/class-alg-wc-msrp-pro-savings.php:122
+msgid "You save"
+msgstr ""
+
+#: includes/class-alg-wc-msrp-core.php:625
 msgid "- No change -"
 msgstr ""
 
+#: includes/class-alg-wc-msrp-core.php:1018
+msgid "This is lower than the price."
+msgstr ""
+
 #. Translators: %from%: Price.
-#: includes/class-alg-wc-msrp-core.php:966
-#: includes/class-alg-wc-msrp-core.php:998
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:355
+#: includes/class-alg-wc-msrp-core.php:1286
+#: includes/class-alg-wc-msrp-core.php:1318
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:422
 #, php-format
 msgid "From %from%"
 msgstr ""
 
 #. Translators: %1$s: Price from, %2$s: Price to.
-#: includes/class-alg-wc-msrp-core.php:972
+#: includes/class-alg-wc-msrp-core.php:1292
 #, php-format
 msgctxt "Price range: from-to"
 msgid "%1$s &ndash; %2$s"
 msgstr ""
 
-#: includes/class-alg-wc-msrp.php:192
+#: includes/class-alg-wc-msrp.php:214
 msgid "Settings"
 msgstr ""
 
-#: includes/class-alg-wc-msrp.php:197
+#: includes/class-alg-wc-msrp.php:219
 msgid "Go Pro"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:36
-msgid "Admin & Advanced"
+#: includes/pro/class-alg-wc-msrp-pro-savings.php:173
+msgid "You saved:"
+msgstr ""
+
+#: includes/pro/class-alg-wc-msrp-pro-source.php:42
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:370
+msgid "MSRP source"
+msgstr ""
+
+#: includes/pro/class-alg-wc-msrp-pro-source.php:43
+msgid "Supplier price list, link..."
+msgstr ""
+
+#: includes/pro/class-alg-wc-msrp-pro-source.php:47
+msgid "MSRP checked on"
+msgstr ""
+
+#: includes/pro/class-alg-wc-msrp-pro-source.php:61
+msgid "Only for you. Customers do not see it."
 msgstr ""
 
 #. Translators: %d: Number of products.
 #: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:90
 #, php-format
-msgid "%d product(s) modified."
-msgstr ""
+msgid "%d product or variation changed."
+msgid_plural "%d products and variations changed."
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:177
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:204
 msgid "Guest"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:207
-msgid "Copy all products prices to MSRP"
-msgstr ""
-
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:208
-msgid "Delete all products MSRP meta"
-msgstr ""
-
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:229
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:234
 msgid "Bulk MSRP price converter tool"
 msgstr ""
 
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:240
+msgid "Copy regular prices to empty MSRPs"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:241
+msgid "Copy the regular price to every product that has no MSRP?"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:244
+msgid "Copy all regular prices to MSRP"
+msgstr ""
+
 #: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:245
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:250
-msgid "Tools"
+msgid "This replaces the MSRP of all products with their regular price. There is no undo. Continue?"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:264
-msgid "Admin Options"
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:248
+msgid "Delete all MSRPs"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:269
-msgid "Admin products list"
-msgstr ""
-
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:270
-msgid "Adds MSRP column to admin products list."
-msgstr ""
-
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:271
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:279
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:287
-msgid "Add"
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:249
+msgid "This deletes the MSRP of all products. There is no undo. Continue?"
 msgstr ""
 
 #: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:277
+msgid "Use suggested prices that really come from the manufacturer. Many countries do not allow invented ones."
+msgstr ""
+
+#. Translators: %d: Number of products.
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:283
+#, php-format
+msgid "%d product has an MSRP lower than its price"
+msgid_plural "%d products have an MSRP lower than their price"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:300
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:305
+msgid "Tools"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:319
+msgid "Admin Options"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:324
+msgid "Admin products list"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:325
+msgid "Adds MSRP column to admin products list."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:326
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:334
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:342
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:371
+msgid "Add"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:332
 msgid "Admin quick edit"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:278
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:333
 msgid "Adds MSRP field to admin quick edit."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:285
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:340
 msgid "Admin bulk edit"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:286
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:341
 msgid "Adds MSRP field to admin bulk edit."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:293
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:348
 msgid "Position in admin quick and bulk edit"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:294
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:349
 msgid "MSRP field position in admin quick and bulk edit."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:299
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:354
 msgid "At the start"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:300
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:355
 msgid "At the end"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:304
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:359
 msgid "MSRP backend field label"
 msgstr ""
 
 #. Translators: %s: MSRP.
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:307
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:362
 #, php-format
 msgid "If empty, defaults to %s."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:323
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:372
+msgid "Adds two private fields to each product: where the MSRP comes from and when you checked it. Useful if someone asks for proof."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:390
 msgid "Advanced Options"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:328
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:395
 msgid "Products with empty price"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:329
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:396
 msgid "Hides MSRP for products with empty price."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:330
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:338
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:397
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:405
 msgid "Hide"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:336
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:403
 msgid "Products on sale"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:337
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:404
 msgid "Hides regular price for products on sale and with MSRP."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:344
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:353
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:411
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:420
 msgid "Custom range format"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:345
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:412
 msgid "Enables custom range format for <strong>variable</strong> products when displaying MSRP data."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:346
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:363
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:413
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:430
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:438
+#: includes/settings/class-alg-wc-msrp-settings-general.php:72
 msgid "Enable"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:361
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:428
 msgid "Apply price filter"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:362
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:429
 msgid "Enable this if you want to apply standard WooCommerce price filter to MSRP (e.g., if you are using some currency switcher plugin with price calculation by exchange rates)."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:369
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:436
+msgid "Improved rules"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:437
+msgid "Variable products: \"Only show if MSRP is higher\" ignores variations without MSRP and hides an MSRP that is equal to the price. Cart total savings: includes tax as in the cart, and products above their MSRP do not lower it."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:444
 msgid "Required user role(s)"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:371
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:446
 msgid "Only show MSRP to selected user roles."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:372
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:447
 msgid "Leave blank to show to all user roles."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:396
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:461
 msgid "Variable MSRP optimization"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:403
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:468
 msgid "Save in transients"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:404
+#: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:469
 msgid "Save in array"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:25
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:41
-msgid "Cart"
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:47
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:104
+msgid "Cart and Checkout blocks"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:46
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:48
+msgid "Show the MSRP and savings in the blocks too"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:49
+msgid "The blocks show it as a line under the product name. \"Display\" above applies here as well."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:58
 msgid "Cart Total Savings Display Options"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:47
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:59
 msgid "Display total savings in cart."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:52
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:64
 msgid "Cart total savings"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:53
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:65
 #: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:51
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:118
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:109
 msgid "Enable section"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:72
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:75
 msgid "Position(s)"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:79
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:82
 msgid "Before cart"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:80
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:83
 msgid "Before cart table"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:81
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:84
 msgid "Before cart contents"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:82
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:85
 msgid "Cart contents"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:83
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:86
 msgid "Cart coupon"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:84
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:87
 msgid "Cart actions"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:85
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:88
 msgid "After cart contents"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:86
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:89
 msgid "After cart table"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:87
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:90
 msgid "Cart collaterals"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:88
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:91
 msgid "After cart"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:90
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:93
 msgid "Before cart totals"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:91
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:94
 msgid "Cart totals: Before shipping"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:92
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:95
 msgid "Cart totals: After shipping"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:93
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:96
 msgid "Cart totals: Before order total"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:94
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:97
 msgid "Cart totals: After order total"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:95
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:98
 msgid "Proceed to checkout"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:96
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:99
 msgid "After cart totals"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:98
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:101
 msgid "Before shipping calculator"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:99
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:102
 msgid "After shipping calculator"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:104
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:109
 msgid "Template"
 msgstr ""
 
 #. Translators: %s: Shortcode example.
-#: includes/settings/class-alg-wc-msrp-settings-cart.php:109
-#: includes/settings/class-alg-wc-msrp-settings-section.php:184
-#: includes/settings/class-alg-wc-msrp-settings-section.php:212
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:114
+#: includes/settings/class-alg-wc-msrp-settings-section.php:185
+#: includes/settings/class-alg-wc-msrp-settings-section.php:205
 #, php-format
 msgid "You can also use shortcodes here, e.g.: %s."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:25
-msgid "Countries & Currencies"
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:132
+msgid "Orders and Emails"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:137
+msgid "Savings on orders"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:138
+msgid "Show how much the customer saved"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-cart.php:139
+msgid "Adds a \"You saved\" line to the totals of new orders, on the order page and in emails."
 msgstr ""
 
 #: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:41
@@ -524,40 +739,36 @@ msgstr ""
 msgid "MSRP by country"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:70
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:61
 msgid "Countries"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:71
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:62
 msgid "Save changes to see new options."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:108
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:99
 msgid "Currencies Options"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:110
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:101
 msgid "Fill in this optional section, if you want to save different MSRP values for different currencies."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:111
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:102
 msgid "Currency can be switched with some external currency switcher plugin."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:117
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:108
 msgid "MSRP by currency"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:137
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:119
 msgid "Currencies"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:138
+#: includes/settings/class-alg-wc-msrp-settings-countries-currencies.php:120
 msgid "Selected currencies will appear on each product's edit page."
-msgstr ""
-
-#: includes/settings/class-alg-wc-msrp-settings-general.php:25
-msgid "General"
 msgstr ""
 
 #: includes/settings/class-alg-wc-msrp-settings-general.php:39
@@ -574,15 +785,45 @@ msgstr ""
 msgid "Plugin stores MSRP as product meta with %s key."
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-general.php:51
+#. Translators: %s: Shortcode.
+#: includes/settings/class-alg-wc-msrp-settings-general.php:50
+#, php-format
+msgid "To show the MSRP in another place, use the %s shortcode."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:56
 msgid "Enable plugin"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-general.php:65
+#: includes/settings/class-alg-wc-msrp-settings-general.php:63
+msgid "Label"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:64
+msgid "What customers read before the price, for example MSRP, RRP or List price."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:71
+msgid "Careful display"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:73
+msgid "Shows the MSRP without strike-through and without savings, and explains it in a few words. Some countries, for example the Netherlands, are strict about crossed out suggested prices. Check the rules of your country."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:79
+msgid "Explanation"
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:80
+msgid "Shown next to the MSRP when \"Careful display\" is on."
+msgstr ""
+
+#: includes/settings/class-alg-wc-msrp-settings-general.php:94
 msgid "Single Product Page"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-general.php:70
+#: includes/settings/class-alg-wc-msrp-settings-general.php:99
 msgid "Archives"
 msgstr ""
 
@@ -688,18 +929,18 @@ msgstr ""
 msgid "Final Template"
 msgstr ""
 
-#: includes/settings/class-alg-wc-msrp-settings-section.php:208
+#: includes/settings/class-alg-wc-msrp-settings-section.php:201
 msgid "Template if no MSRP is defined"
 msgstr ""
 
-#: includes/settings/class-alg-wc-settings-msrp.php:72
+#: includes/settings/class-alg-wc-settings-msrp.php:202
 msgid "Reset Settings"
 msgstr ""
 
-#: includes/settings/class-alg-wc-settings-msrp.php:77
+#: includes/settings/class-alg-wc-settings-msrp.php:207
 msgid "Reset section settings"
 msgstr ""
 
-#: includes/settings/class-alg-wc-settings-msrp.php:118
+#: includes/settings/class-alg-wc-settings-msrp.php:252
 msgid "Your settings have been reset."
 msgstr ""

@@ -100,7 +100,7 @@ class Alg_WC_MSRP_Settings_Section {
 				'title'             => __( 'Display', 'msrp-for-woocommerce' ),
 				'type'              => 'select',
 				'id'                => 'alg_wc_msrp_display_on_' . $section_id,
-				'default'           => ( 'cart' == $section_id ? 'hide' : 'show' ),
+				'default'           => 'show',
 				'options'           => array(
 					'hide'           => __( 'Do not show', 'msrp-for-woocommerce' ),
 					'show'           => __( 'Show', 'msrp-for-woocommerce' ),
@@ -178,21 +178,14 @@ class Alg_WC_MSRP_Settings_Section {
 						'%you_save%',
 						'%you_save_percent%',
 						'%price%',
+						'%label%',
 					) ) . ' ' .
 					sprintf(
 						/* Translators: %s: Shortcode example. */
 						__( 'You can also use shortcodes here, e.g.: %s.', 'msrp-for-woocommerce' ),
 						'<code>[alg_wc_msrp_wpml lang="en"][/alg_wc_msrp_wpml]</code>'
 					) .
-					apply_filters(
-						'alg_wc_msrp_settings',
-						sprintf(
-							'<br>' . 'You will need %s plugin to change the template.',
-							'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">' .
-								'MSRP (RRP) Pricing for WooCommerce Pro' .
-							'</a>'
-						)
-					)
+					Alg_WC_MSRP_Admin_Page::get_pro_badge()
 				),
 				'type'              => 'textarea',
 				'id'                => 'alg_wc_msrp_display_on_' . $section_id . '_template',
@@ -212,15 +205,7 @@ class Alg_WC_MSRP_Settings_Section {
 						__( 'You can also use shortcodes here, e.g.: %s.', 'msrp-for-woocommerce' ),
 						'<code>[alg_wc_msrp_wpml lang="en"][/alg_wc_msrp_wpml]</code>'
 					) .
-					apply_filters(
-						'alg_wc_msrp_settings',
-						sprintf(
-							'<br>' . 'You will need %s plugin to change the template.',
-							'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">' .
-								'MSRP (RRP) Pricing for WooCommerce Pro' .
-							'</a>'
-						)
-					)
+					Alg_WC_MSRP_Admin_Page::get_pro_badge()
 				),
 				'type'              => 'textarea',
 				'id'                => 'alg_wc_msrp_display_on_' . $section_id . '_template_msrp_no_defined',

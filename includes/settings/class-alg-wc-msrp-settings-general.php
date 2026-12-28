@@ -44,6 +44,11 @@ class Alg_WC_MSRP_Settings_General extends Alg_WC_MSRP_Settings_Section {
 						/* Translators: %s: Key name. */
 						__( 'Plugin stores MSRP as product meta with %s key.', 'msrp-for-woocommerce' ),
 						'<code>_alg_msrp</code>'
+					) . '<br>' .
+					sprintf(
+						/* Translators: %s: Shortcode. */
+						__( 'To show the MSRP in another place, use the %s shortcode.', 'msrp-for-woocommerce' ),
+						'<code>[alg_wc_msrp]</code>'
 					),
 			),
 			array(
@@ -53,6 +58,30 @@ class Alg_WC_MSRP_Settings_General extends Alg_WC_MSRP_Settings_Section {
 				'id'       => 'alg_wc_msrp_plugin_enabled',
 				'default'  => 'yes',
 				'type'     => 'checkbox',
+			),
+			array(
+				'title'       => __( 'Label', 'msrp-for-woocommerce' ),
+				'desc'        => __( 'What customers read before the price, for example MSRP, RRP or List price.', 'msrp-for-woocommerce' ),
+				'id'          => 'alg_wc_msrp_label',
+				'default'     => '',
+				'placeholder' => __( 'MSRP', 'msrp-for-woocommerce' ),
+				'type'        => 'text',
+			),
+			array(
+				'title'    => __( 'Careful display', 'msrp-for-woocommerce' ),
+				'desc'     => __( 'Enable', 'msrp-for-woocommerce' ),
+				'desc_tip' => __( 'Shows the MSRP without strike-through and without savings, and explains it in a few words. Some countries, for example the Netherlands, are strict about crossed out suggested prices. Check the rules of your country.', 'msrp-for-woocommerce' ),
+				'id'       => 'alg_wc_msrp_careful_display',
+				'default'  => 'no',
+				'type'     => 'checkbox',
+			),
+			array(
+				'title'       => __( 'Explanation', 'msrp-for-woocommerce' ),
+				'desc'        => __( 'Shown next to the MSRP when "Careful display" is on.', 'msrp-for-woocommerce' ),
+				'id'          => 'alg_wc_msrp_careful_text',
+				'default'     => '',
+				'placeholder' => __( 'Price suggested by the manufacturer', 'msrp-for-woocommerce' ),
+				'type'        => 'text',
 			),
 			array(
 				'type'     => 'sectionend',

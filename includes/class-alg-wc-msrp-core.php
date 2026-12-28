@@ -58,7 +58,6 @@ class Alg_WC_MSRP_Core {
 	 * @todo    (feature) option to add custom filters in "Apply price filter"
 	 * @todo    (feature) grouped products
 	 * @todo    (feature) option to change `_alg_msrp` meta key
-	 * @todo    (feature) `[alg_wc_msrp]` shortcode
 	 * @todo    (feature) REST API
 	 * @todo    (feature) composite products
 	 * @todo    (feature) MSRP per user role (i.e., same as per country / currency)
@@ -86,6 +85,7 @@ class Alg_WC_MSRP_Core {
 
 				// Products columns
 				if ( $this->options['do_add_admin_products_column'] ) {
+					add_action( 'admin_print_styles-edit.php', array( $this, 'products_column_style' ) );
 					add_filter( 'manage_edit-product_columns',        array( $this, 'add_product_columns' ),    PHP_INT_MAX );
 					add_action( 'manage_product_posts_custom_column', array( $this, 'render_product_columns' ), PHP_INT_MAX );
 				}
@@ -143,6 +143,9 @@ class Alg_WC_MSRP_Core {
 
 			// Transients
 			if ( 'in_transients' === $this->options['variable_optimization'] ) {
+				foreach ( array( 'added', 'updated', 'deleted' ) as $action ) {
+					add_action( "{$action}_post_meta", array( $this, 'delete_msrp_transients_on_change' ), 10, 3 );
+				}
 				add_action(
 					'woocommerce_delete_product_transients',
 					array( $this, 'delete_product_transient_variable' ),
@@ -189,6 +192,13 @@ class Alg_WC_MSRP_Core {
 			$this->options['wc_price_filter']                = ( $this->options['is_wc_version_below_3_0_0'] ? 'woocommerce_get_price' : 'woocommerce_product_get_price' );
 		}
 
+		// Label and careful display
+		$this->options['label']            = trim( (string) get_option( 'alg_wc_msrp_label', '' ) );
+		$this->options['careful_display']  = ( 'yes' === get_option( 'alg_wc_msrp_careful_display', 'no' ) );
+		$this->options['careful_text']     = trim( (string) get_option( 'alg_wc_msrp_careful_text', '' ) );
+		$this->options['improved_rules']   = ( 'yes' === get_option( 'alg_wc_msrp_improved_rules', 'no' ) );
+		$this->options['display_in_blocks'] = ( 'yes' === get_option( 'alg_wc_msrp_display_on_cart_blocks', 'no' ) );
+
 		// Display
 		$template = '<div class="price"><label for="alg_wc_msrp">MSRP</label>: <span id="alg_wc_msrp"><del>%msrp%</del>%you_save%</span></div>';
 		$sections = array( 'single', 'archives', 'cart' );
@@ -207,6 +217,12 @@ class Alg_WC_MSRP_Core {
 			$this->options['msrp_display'][ $section_id ]['you_save']         = get_option( $option_id . '_you_save',         ' (%you_save_raw%)' );
 			$this->options['msrp_display'][ $section_id ]['you_save_percent'] = get_option( $option_id . '_you_save_percent', ' (%you_save_percent_raw% %)' );
 			$this->options['msrp_display'][ $section_id ]['you_save_round']   = get_option( $option_id . '_you_save_percent_round', 0 );
+
+			// Careful display
+			if ( $this->options['careful_display'] ) {
+				$this->options['msrp_display'][ $section_id ]['you_save']         = '';
+				$this->options['msrp_display'][ $section_id ]['you_save_percent'] = '';
+			}
 		}
 
 		// Cart total savings
@@ -239,9 +255,80 @@ class Alg_WC_MSRP_Core {
 			// Cart display
 			add_filter( 'woocommerce_cart_item_price', array( $this, 'display_in_cart' ), PHP_INT_MAX, 3 );
 
+			// Cart and Checkout blocks
+			add_filter( 'woocommerce_get_item_data', array( $this, 'display_in_blocks' ), PHP_INT_MAX, 2 );
+
 			// WPML shortcode
 			add_shortcode( 'alg_wc_msrp_wpml', array( $this, 'alg_wc_msrp_wpml' ) );
+
+			// MSRP shortcode
+			add_shortcode( 'alg_wc_msrp', array( $this, 'msrp_shortcode' ) );
 		}
+	}
+
+	/**
+	 * Get the name of the MSRP, as customers see it.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 *
+	 * @return  string
+	 */
+	function get_label() {
+		return ( '' !== $this->options['label'] ? $this->options['label'] : __( 'MSRP', 'msrp-for-woocommerce' ) );
+	}
+
+	/**
+	 * Put the label into a template.
+	 *
+	 * Templates say "MSRP" in the label tag. It changes only if the merchant has set another label.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function add_label( $template ) {
+		if ( '' !== $this->options['label'] ) {
+			$template = str_replace(
+				'<label for="alg_wc_msrp">MSRP</label>',
+				'<label for="alg_wc_msrp">' . esc_html( $this->options['label'] ) . '</label>',
+				$template
+			);
+		}
+		return str_replace( '%label%', esc_html( $this->get_label() ), $template );
+	}
+
+	/**
+	 * Get the final template of a section.
+	 *
+	 * The label and the explanation are added here, not in `init_options()`, because translations are not loaded there yet.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function get_template( $section_id ) {
+		$template = $this->add_label( do_shortcode( $this->options['msrp_display'][ $section_id ]['template'] ) );
+		return ( $this->options['careful_display'] ? $this->get_careful_template( $template ) : $template );
+	}
+
+	/**
+	 * Get the text that explains the MSRP in the careful display.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function get_careful_text() {
+		return ( '' !== $this->options['careful_text'] ? $this->options['careful_text'] : __( 'Price suggested by the manufacturer', 'msrp-for-woocommerce' ) );
+	}
+
+	/**
+	 * Careful display: no strike-through, and a short explanation next to the MSRP.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function get_careful_template( $template ) {
+		$template = preg_replace( '#</?(del|s|strike)(\s[^>]*)?>#i', '', $template );
+		return str_replace( '%msrp%', '%msrp% <small class="alg-wc-msrp-note">' . esc_html( $this->get_careful_text() ) . '</small>', $template );
 	}
 
 	/**
@@ -270,7 +357,7 @@ class Alg_WC_MSRP_Core {
 		$label = get_option( 'alg_wc_msrp_admin_field_label', '' );
 
 		if ( '' === $label ) {
-			$label = __( 'MSRP', 'msrp-for-woocommerce' );
+			$label = $this->get_label();
 		}
 		return (
 			$label .
@@ -337,9 +424,9 @@ class Alg_WC_MSRP_Core {
 	 * @todo    (feature) add option to customize "position" priority
 	 */
 	function display_totals_in_cart() {
-		if ( isset( WC()->cart ) ) {
-			$savings = 0;
-			foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
+		if ( isset( WC()->cart ) && ! $this->options['careful_display'] ) {
+			$savings = ( $this->options['improved_rules'] ? -$this->get_cart_savings() : 0 );
+			foreach ( ( $this->options['improved_rules'] ? array() : WC()->cart->get_cart() ) as $cart_item_key => $cart_item ) {
 				$msrp_data = $this->get_msrp(
 					! empty( $cart_item['variation_id'] ) ?
 					$cart_item['variation_id'] :
@@ -365,6 +452,155 @@ class Alg_WC_MSRP_Core {
 	}
 
 	/**
+	 * Get MSRP, price and savings of a cart item, as they are displayed in the cart.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 *
+	 * @return  array|false
+	 */
+	function get_cart_item_msrp( $cart_item ) {
+		$product = ( $cart_item['data'] ?? false );
+		if ( ! $product instanceof WC_Product ) {
+			return false;
+		}
+		$data = $this->get_msrp( $product->get_id() );
+		if ( empty( $data['msrp'] ) ) {
+			return false;
+		}
+		$price         = $product->get_price();
+		$args          = array( 'qty' => 1, 'display_context' => 'cart' );
+		$msrp          = (float) wc_get_price_to_display( $product, array_merge( $args, array( 'price' => $data['msrp'] ) ) );
+		$price         = (float) wc_get_price_to_display( $product, array_merge( $args, array( 'price' => ( is_numeric( $price ) ? $price : 0 ) ) ) );
+		$same_currency = in_array( $data['currency'], array( '', get_woocommerce_currency() ), true );
+		return array(
+			'msrp'     => $msrp,
+			'price'    => $price,
+			'currency' => $data['currency'],
+			'savings'  => ( $same_currency ? max( 0, $msrp - $price ) : 0 ),
+		);
+	}
+
+	/**
+	 * Get total savings of the cart. Products that cost more than their MSRP do not lower it.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 *
+	 * @return  float
+	 */
+	function get_cart_savings() {
+		$savings = 0;
+		if ( isset( WC()->cart ) && ! $this->options['careful_display'] ) {
+			foreach ( WC()->cart->get_cart() as $cart_item ) {
+				$data     = $this->get_cart_item_msrp( $cart_item );
+				$savings += ( $data ? $data['savings'] * $cart_item['quantity'] : 0 );
+			}
+		}
+		return (float) $savings;
+	}
+
+	/**
+	 * Show the MSRP in the Cart, Checkout and Mini-Cart blocks.
+	 *
+	 * The classic cart uses the same filter, but shows the MSRP next to the price: see `display_in_cart()`.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function display_in_blocks( $item_data, $cart_item ) {
+		$settings = $this->options['msrp_display']['cart'];
+		if (
+			! $this->options['display_in_blocks'] ||
+			'hide' === $settings['display'] ||
+			! $this->is_store_api_call()
+		) {
+			return $item_data;
+		}
+		$data = $this->get_cart_item_msrp( $cart_item );
+		if (
+			! $data ||
+			( 'show_if_higher' === $settings['display'] && $data['msrp'] <= $data['price'] ) ||
+			( 'show_if_diff' === $settings['display'] && $data['msrp'] === $data['price'] )
+		) {
+			return $item_data;
+		}
+		$item_data[] = array(
+			'key'   => $this->get_label(),
+			'value' => $this->get_plain_price( $data['msrp'], $data['currency'] ) . ( $this->options['careful_display'] ? ' (' . $this->get_careful_text() . ')' : '' ),
+		);
+		if ( $data['savings'] > 0 && ! $this->options['careful_display'] ) {
+			$item_data[] = array(
+				'key'   => __( 'You save', 'msrp-for-woocommerce' ),
+				'value' => $this->get_plain_price( $data['savings'], $data['currency'] ),
+			);
+		}
+		return $item_data;
+	}
+
+	/**
+	 * Is WooCommerce preparing cart items for the blocks? The page itself may ask for them too, not only a REST request.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function is_store_api_call() {
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 10 ) as $call ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace
+			if ( isset( $call['class'] ) && false !== strpos( $call['class'], 'StoreApi' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Get price as plain text.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function get_plain_price( $price, $currency = '' ) {
+		return html_entity_decode( wp_strip_all_tags( wc_price( $price, array( 'currency' => $currency ) ) ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
+	 * Shortcode: [alg_wc_msrp id="123" show="full|msrp|you_save|you_save_percent"].
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function msrp_shortcode( $atts ) {
+		static $is_running = false;
+		if ( $is_running ) {
+			return ''; // The shortcode is used in the template.
+		}
+		$atts    = shortcode_atts( array( 'id' => 0, 'show' => 'full' ), $atts, 'alg_wc_msrp' );
+		$product = wc_get_product( absint( $atts['id'] ) ? absint( $atts['id'] ) : get_the_ID() );
+		if ( ! $product || ( 'publish' !== $product->get_status() && ! current_user_can( 'read_post', $product->get_id() ) ) ) {
+			return '';
+		}
+
+		// Use the settings of the product page, but show the MSRP in place of the price and only the requested part.
+		$is_running = true;
+		$settings   = $this->options['msrp_display']['single'];
+		$parts      = array( 'msrp' => '%msrp%', 'you_save' => '%you_save%', 'you_save_percent' => '%you_save_percent%' );
+		if ( isset( $parts[ $atts['show'] ] ) ) {
+			$this->options['msrp_display']['single']['template']                 = $parts[ $atts['show'] ];
+			$this->options['msrp_display']['single']['template_msrp_no_defined'] = '';
+		}
+		if ( 'hide' === $settings['display'] ) {
+			$this->options['msrp_display']['single']['display'] = 'show';
+		}
+		$this->options['msrp_display']['single']['position'] = 'instead_of_price';
+		$no_msrp = ( '' === $product->get_price() ? '' : '<!-- no MSRP -->' );
+		$html    = $this->display( $no_msrp, $product, 'single' );
+		$this->options['msrp_display']['single'] = $settings;
+		$is_running = false;
+
+		return ( $no_msrp === $html ? '' : wp_kses_post( trim( $html ) ) );
+	}
+
+	/**
 	 * add_bulk_and_quick_edit_fields.
 	 *
 	 * @version 2.0.0
@@ -384,7 +620,7 @@ class Alg_WC_MSRP_Core {
 			echo '<br class="clear" />';
 		}
 		?><label>
-			<span class="title"><?php esc_html_e( 'MSRP', 'msrp-for-woocommerce' ); ?></span>
+			<span class="title"><?php echo esc_html( $this->get_label() ); ?></span>
 			<span class="input-text-wrap">
 				<input type="text" name="_alg_msrp" class="text wc_input_price" placeholder="<?php esc_attr_e( '- No change -', 'msrp-for-woocommerce' ); ?>" value="">
 			</span>
@@ -455,6 +691,7 @@ class Alg_WC_MSRP_Core {
 				'_alg_msrp',
 				sanitize_text_field( wp_unslash( $_REQUEST['_alg_msrp'] ) )
 			);
+			$this->delete_msrp_transients( $post_id );
 		}
 
 		return $post_id;
@@ -471,10 +708,22 @@ class Alg_WC_MSRP_Core {
 		foreach ( $columns as $column_key => $column_title ) {
 			$_columns[ $column_key ] = $column_title;
 			if ( 'price' === $column_key ) {
-				$_columns['msrp'] = __( 'MSRP', 'msrp-for-woocommerce' );
+				$_columns['msrp'] = esc_html( $this->get_label() );
 			}
 		}
 		return $_columns;
+	}
+
+	/**
+	 * Width of the MSRP column.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function products_column_style() {
+		if ( 'product' === ( get_current_screen()->post_type ?? '' ) ) {
+			echo '<style>.post-type-product .wp-list-table .column-msrp{width:10ch;}</style>';
+		}
 	}
 
 	/**
@@ -599,6 +848,9 @@ class Alg_WC_MSRP_Core {
 			}
 		}
 
+		// Pro version
+		do_action( 'alg_wc_msrp_after_input', $variation->ID, $loop );
+
 		// Nonce
 		wp_nonce_field(
 			"alg_wc_msrp_variation_{$loop}_nonce",
@@ -652,6 +904,11 @@ class Alg_WC_MSRP_Core {
 				);
 			}
 
+			// Pro version
+			do_action( 'alg_wc_msrp_save_input', $variation_id, $i );
+
+			$this->delete_msrp_transients( $variation_id );
+
 		}
 	}
 
@@ -667,7 +924,7 @@ class Alg_WC_MSRP_Core {
 			$product->is_type( 'variable' )
 		) {
 			echo '<div class="options_group show_if_variable">';
-			$this->add_msrp_input();
+			$this->output_msrp_input();
 			echo '</div>';
 		}
 	}
@@ -681,6 +938,22 @@ class Alg_WC_MSRP_Core {
 	 * @todo    (dev) rethink `$product_id`?
 	 */
 	function add_msrp_input() {
+		if (
+			( $product = wc_get_product() ) &&
+			$product->is_type( 'variable' )
+		) {
+			return; // The field of variable products is in its own group: see `add_msrp_input_variable()`.
+		}
+		$this->output_msrp_input();
+	}
+
+	/**
+	 * output_msrp_input.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function output_msrp_input() {
 		$product_id = get_the_ID();
 
 		// MSRP
@@ -689,6 +962,7 @@ class Alg_WC_MSRP_Core {
 			'value'       => get_post_meta( $product_id, '_' . 'alg_msrp', true ),
 			'data_type'   => 'price',
 			'label'       => $this->get_admin_field_label(),
+			'description' => $this->get_msrp_warning( $product_id ),
 		) );
 
 		// MSRP by country
@@ -722,9 +996,49 @@ class Alg_WC_MSRP_Core {
 			}
 		}
 
+		// Pro version
+		do_action( 'alg_wc_msrp_after_input', $product_id, null );
+
 		// Nonce
 		wp_nonce_field( 'alg_wc_msrp_nonce', '_alg_wc_msrp_nonce' );
 
+	}
+
+	/**
+	 * Get a warning for a saved MSRP that is lower than the price.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function get_msrp_warning( $product_id ) {
+		$product = wc_get_product( $product_id );
+		$msrp    = str_replace( ',', '.', (string) get_post_meta( $product_id, '_alg_msrp', true ) );
+		$price   = ( $product && ! $product->is_type( 'variable' ) ? $product->get_price( 'edit' ) : '' );
+		return ( is_numeric( $msrp ) && $msrp > 0 && is_numeric( $price ) && $msrp < $price ?
+			'<strong>' . esc_html__( 'This is lower than the price.', 'msrp-for-woocommerce' ) . '</strong>' :
+			''
+		);
+	}
+
+	/**
+	 * Is the saved product another product than the one on the screen? Other plugins may save more products at once.
+	 * Translations of the product (WPML, Polylang) still get the same MSRP.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function is_other_product( $post_id ) {
+		$screen_id = ( isset( $_POST['post_ID'] ) ? absint( $_POST['post_ID'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! $screen_id || $screen_id === (int) $post_id ) {
+			return false;
+		}
+		if ( function_exists( 'pll_get_post_translations' ) ) {
+			return ! in_array( (int) $post_id, array_map( 'intval', pll_get_post_translations( $screen_id ) ), true );
+		}
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+		$group = apply_filters( 'wpml_element_trid', null, $screen_id, 'post_product' );
+		return ( ! $group || (int) $group !== (int) apply_filters( 'wpml_element_trid', null, $post_id, 'post_product' ) );
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 	}
 
 	/**
@@ -736,7 +1050,8 @@ class Alg_WC_MSRP_Core {
 	function save_msrp_input( $post_id, $__post ) {
 		if (
 			isset( $_POST['_alg_msrp'] ) &&
-			empty( $_REQUEST['woocommerce_quick_edit'] )
+			empty( $_REQUEST['woocommerce_quick_edit'] ) &&
+			! $this->is_other_product( $post_id )
 		) {
 
 			// Check nonce
@@ -774,6 +1089,11 @@ class Alg_WC_MSRP_Core {
 					wc_clean( wp_unslash( $_POST['_alg_msrp_by_currency'] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				);
 			}
+
+			// Pro version
+			do_action( 'alg_wc_msrp_save_input', $post_id, null );
+
+			$this->delete_msrp_transients( $post_id );
 
 		}
 	}
@@ -880,7 +1200,7 @@ class Alg_WC_MSRP_Core {
 	function get_post_or_parent_meta( $product_id, $meta_key ) {
 		if ( '' == ( $msrp = get_post_meta( $product_id, $meta_key, true ) ) ) {
 			$product = wc_get_product( $product_id );
-			$msrp    = get_post_meta( $product->get_parent_id(), $meta_key, true );
+			$msrp    = ( $product ? get_post_meta( $product->get_parent_id(), $meta_key, true ) : '' );
 		}
 		return $msrp;
 	}
@@ -912,7 +1232,7 @@ class Alg_WC_MSRP_Core {
 		if ( ! empty( $this->options['msrp_countries'] ) ) {
 			$msrp_by_country  = $this->get_post_or_parent_meta( $product_id, '_alg_msrp_by_country' );
 			$country_code     = $this->get_visitors_country_by_ip();
-			if ( isset( $msrp_by_country[ $country_code ] ) ) {
+			if ( ! empty( $msrp_by_country[ $country_code ] ) ) { // If it is empty, the default MSRP is in the shop's currency.
 				$currency   = ( isset( $this->options['msrp_countries_currencies'][ $country_code ] ) ? $this->options['msrp_countries_currencies'][ $country_code ] : '' );
 				$msrp       = $msrp_by_country[ $country_code ];
 			}
@@ -923,7 +1243,7 @@ class Alg_WC_MSRP_Core {
 		) {
 			$msrp_by_currency = $this->get_post_or_parent_meta( $product_id, '_alg_msrp_by_currency' );
 			$currency_code    = get_woocommerce_currency();
-			if ( isset( $msrp_by_currency[ $currency_code ] ) ) {
+			if ( ! empty( $msrp_by_currency[ $currency_code ] ) ) {
 				$currency   = $currency_code;
 				$msrp       = apply_filters( 'alg_wc_msrp_by_currency', $msrp_by_currency[ $currency ], $product_id, $currency );
 			}
@@ -1076,6 +1396,31 @@ class Alg_WC_MSRP_Core {
 	}
 
 	/**
+	 * Delete saved values of a product after its MSRP has changed. For a variation, those of its parent.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function delete_msrp_transients( $product_id ) {
+		if ( 'in_transients' === $this->options['variable_optimization'] ) {
+			$parent_id = ( 'product_variation' === get_post_type( $product_id ) ? wp_get_post_parent_id( $product_id ) : 0 );
+			$this->delete_product_transient_variable( $parent_id ? $parent_id : $product_id );
+		}
+	}
+
+	/**
+	 * Delete saved values when an MSRP is changed by an import, an API or another plugin.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function delete_msrp_transients_on_change( $meta_ids, $product_id, $meta_key ) {
+		if ( in_array( $meta_key, array( '_alg_msrp', '_alg_msrp_by_country', '_alg_msrp_by_currency' ), true ) ) {
+			$this->delete_msrp_transients( $product_id );
+		}
+	}
+
+	/**
 	 * get_saved_value_variable_hash.
 	 *
 	 * @version 1.3.3
@@ -1083,12 +1428,16 @@ class Alg_WC_MSRP_Core {
 	 *
 	 * @todo    (dev) rethink `currency`, `country` and maybe `you_save_round`
 	 */
-	function get_saved_value_variable_hash( $type, $you_save_round ) {
+	function get_saved_value_variable_hash( $type, $you_save_round, $product = null ) {
+		$is_tax = ( $product && wc_tax_enabled() );
 		return apply_filters( 'alg_wc_msrp_variable_hash', md5( json_encode( array(
 			'you_save_round'       => ( 'you_save_percent' == $type ? $you_save_round : 0 ),
 			'country'              => ( ! empty( $this->options['msrp_countries'] ) ? $this->get_visitors_country_by_ip() : '' ),
 			'currency'             => ( ! empty( $this->options['msrp_currencies'] ) ? get_woocommerce_currency() : '' ),
 			'price_filter_enabled' => $this->options['is_msrp_apply_price_filter_enabled'],
+			'shop_currency'        => get_woocommerce_currency(),
+			'is_visible'           => (bool) $this->check_user_role(),
+			'tax'                  => ( $is_tax ? array( get_option( 'woocommerce_tax_display_shop' ), WC_Tax::get_rates( $product->get_tax_class() ), ! empty( WC()->customer ) && WC()->customer->get_is_vat_exempt() ) : '' ),
 		) ) ) );
 	}
 
@@ -1104,7 +1453,7 @@ class Alg_WC_MSRP_Core {
 		switch ( $this->options['variable_optimization'] ) {
 			case 'in_transients':
 				$transient_value = get_transient( 'alg_wc_msrp_var_' . $type . '_' . $this->get_product_id( $product ) );
-				$transient_hash  = $this->get_saved_value_variable_hash( $type, $you_save_round );
+				$transient_hash  = $this->get_saved_value_variable_hash( $type, $you_save_round, $product );
 				return ( $transient_value[ $transient_hash ] ?? false );
 			case 'in_array':
 				$product_id = $this->get_product_id( $product );
@@ -1124,7 +1473,8 @@ class Alg_WC_MSRP_Core {
 
 			case 'in_transients':
 				$transient_value = get_transient( 'alg_wc_msrp_var_' . $type . '_' . $this->get_product_id( $product ) );
-				$transient_hash  = $this->get_saved_value_variable_hash( $type, $you_save_round );
+				$transient_hash  = $this->get_saved_value_variable_hash( $type, $you_save_round, $product );
+				$transient_value = ( is_array( $transient_value ) ? $transient_value : array() );
 				$transient_value[ $transient_hash ] = $value;
 				set_transient( 'alg_wc_msrp_var_' . $type . '_' . $this->get_product_id( $product ), $transient_value, DAY_IN_SECONDS * 30 );
 				break;
@@ -1189,14 +1539,18 @@ class Alg_WC_MSRP_Core {
 			$min = current( $data );
 			$max = end( $data );
 			if ( $min['msrp'] !== $max['msrp'] ) {
-				$max['msrp'] = wc_get_price_to_display($product, array('qty' => 1, 'price' => $max['msrp'] ) );
-				$min['msrp'] = wc_get_price_to_display($product, array('qty' => 1, 'price' => $min['msrp'] ) );
+				if ( 'you_save_percent' !== $type ) { // A percent has no tax.
+					$max['msrp'] = wc_get_price_to_display( $product, array( 'qty' => 1, 'price' => $max['msrp'] ) );
+					$min['msrp'] = wc_get_price_to_display( $product, array( 'qty' => 1, 'price' => $min['msrp'] ) );
+				}
 				$html = ( 'you_save_percent' === $type ?
 					$this->format_range( $min['msrp'], $max['msrp'] ) : $this->wc_format_price_range( $min['msrp'], $max['msrp'], $min['currency'], $max['currency'] ) );
 			} else {
-				$min['msrp'] = wc_get_price_to_display($product, array('qty' => 1, 'price' => $min['msrp'] ) );
+				if ( 'you_save_percent' !== $type ) {
+					$min['msrp'] = wc_get_price_to_display( $product, array( 'qty' => 1, 'price' => $min['msrp'] ) );
+				}
 				$html = ( 'you_save_percent' === $type ?
-					$min['msrp'] : wc_price( $min['msrp'], $min['currency'] ) );
+					$min['msrp'] : wc_price( $min['msrp'], array( 'currency' => $min['currency'] ) ) );
 			}
 		}
 		$this->save_value_variable( $html, $product, $type, $you_save_round );
@@ -1212,6 +1566,9 @@ class Alg_WC_MSRP_Core {
 	 * @since   1.1.0
 	 */
 	function compare_variable_prices_and_msrp( $product, $cmp ) {
+		if ( $this->options['improved_rules'] ) {
+			return $this->compare_variations_with_msrp( $product, $cmp );
+		}
 		foreach ( $this->get_available_variations_ids( $product ) as $variation_id ) {
 			$msrp              = $this->get_msrp( $variation_id );
 
@@ -1232,6 +1589,29 @@ class Alg_WC_MSRP_Core {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Same question as above, answered as for simple products: variations without MSRP do not count,
+	 * and "higher" needs at least one variation with an MSRP above its price.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function compare_variations_with_msrp( $product, $cmp ) {
+		$is_higher = false;
+		foreach ( $this->get_available_variations_ids( $product ) as $variation_id ) {
+			$msrp  = $this->get_msrp( $variation_id );
+			$price = (float) wc_get_product( $variation_id )->get_price();
+			if ( empty( $msrp['msrp'] ) ) {
+				continue;
+			}
+			if ( $price > $msrp['msrp'] || ( 'is_equal' === $cmp && $price < $msrp['msrp'] ) ) {
+				return false;
+			}
+			$is_higher = ( $is_higher || $price < $msrp['msrp'] );
+		}
+		return ( 'is_equal' === $cmp || $is_higher );
 	}
 
 	/**
@@ -1348,7 +1728,7 @@ class Alg_WC_MSRP_Core {
 		$msrp_html = str_replace(
 			array_keys( $replaced_values ),
 			$replaced_values,
-			do_shortcode( $this->options['msrp_display'][ $section_id ]['template'] )
+			$this->get_template( $section_id )
 		);
 
 		switch ( $this->options['msrp_display'][ $section_id ]['position'] ) {

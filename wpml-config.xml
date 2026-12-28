@@ -1,0 +1,6 @@
+<wpml-config>
+	<admin-texts>
+		<key name="alg_wc_msrp_label"/>
+		<key name="alg_wc_msrp_careful_text"/>
+	</admin-texts>
+</wpml-config>

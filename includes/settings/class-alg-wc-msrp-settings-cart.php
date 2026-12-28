@@ -41,6 +41,18 @@ class Alg_WC_MSRP_Settings_Cart extends Alg_WC_MSRP_Settings_Section {
 			__( 'Cart', 'msrp-for-woocommerce' )
 		);
 
+		// Cart and Checkout blocks
+		array_splice( $cart_settings, -1, 0, array(
+			array(
+				'title'             => __( 'Cart and Checkout blocks', 'msrp-for-woocommerce' ),
+				'desc'              => __( 'Show the MSRP and savings in the blocks too', 'msrp-for-woocommerce' ),
+				'desc_tip'          => __( 'The blocks show it as a line under the product name. "Display" above applies here as well.', 'msrp-for-woocommerce' ),
+				'id'                => 'alg_wc_msrp_display_on_cart_blocks',
+				'default'           => 'no',
+				'type'              => 'checkbox',
+			),
+		) );
+
 		$cart_total_savings_settings = array(
 			array(
 				'title'             => __( 'Cart Total Savings Display Options', 'msrp-for-woocommerce' ),
@@ -50,19 +62,10 @@ class Alg_WC_MSRP_Settings_Cart extends Alg_WC_MSRP_Settings_Section {
 			),
 			array(
 				'title'             => __( 'Cart total savings', 'msrp-for-woocommerce' ),
-				'desc'              => '<strong>' . __( 'Enable section', 'msrp-for-woocommerce' ) . '</strong>',
+				'desc'              => '<strong>' . __( 'Enable section', 'msrp-for-woocommerce' ) . '</strong>' . Alg_WC_MSRP_Admin_Page::get_pro_badge(),
 				'id'                => 'alg_wc_msrp_display_cart_total_savings_enabled',
 				'default'           => 'no',
 				'type'              => 'checkbox',
-				'desc_tip'          => apply_filters(
-					'alg_wc_msrp_settings',
-					sprintf(
-						'You will need %s plugin to enable "Cart total savings" section.',
-						'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">' .
-							'MSRP (RRP) Pricing for WooCommerce Pro' .
-						'</a>'
-					)
-				),
 				'custom_attributes' => apply_filters(
 					'alg_wc_msrp_settings',
 					array( 'disabled' => 'disabled' )
@@ -98,6 +101,8 @@ class Alg_WC_MSRP_Settings_Cart extends Alg_WC_MSRP_Settings_Section {
 					'woocommerce_before_shipping_calculator'     => __( 'Before shipping calculator', 'msrp-for-woocommerce' ),
 					'woocommerce_after_shipping_calculator'      => __( 'After shipping calculator', 'msrp-for-woocommerce' ),
 
+					'alg_wc_msrp_cart_blocks'                    => __( 'Cart and Checkout blocks', 'msrp-for-woocommerce' ),
+
 				),
 			),
 			array(
@@ -122,7 +127,31 @@ class Alg_WC_MSRP_Settings_Cart extends Alg_WC_MSRP_Settings_Section {
 			),
 		);
 
-		return array_merge( $cart_settings, $cart_total_savings_settings );
+		$order_settings = array(
+			array(
+				'title'             => __( 'Orders and Emails', 'msrp-for-woocommerce' ),
+				'type'              => 'title',
+				'id'                => 'alg_wc_msrp_order_options',
+			),
+			array(
+				'title'             => __( 'Savings on orders', 'msrp-for-woocommerce' ),
+				'desc'              => __( 'Show how much the customer saved', 'msrp-for-woocommerce' ) . Alg_WC_MSRP_Admin_Page::get_pro_badge(),
+				'desc_tip'          => __( 'Adds a "You saved" line to the totals of new orders, on the order page and in emails.', 'msrp-for-woocommerce' ),
+				'id'                => 'alg_wc_msrp_order_savings_enabled',
+				'default'           => 'no',
+				'type'              => 'checkbox',
+				'custom_attributes' => apply_filters(
+					'alg_wc_msrp_settings',
+					array( 'disabled' => 'disabled' )
+				),
+			),
+			array(
+				'type'              => 'sectionend',
+				'id'                => 'alg_wc_msrp_order_options',
+			),
+		);
+
+		return array_merge( $cart_settings, $cart_total_savings_settings, $order_settings );
 	}
 
 }

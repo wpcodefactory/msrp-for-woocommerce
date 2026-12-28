@@ -2,8 +2,8 @@
 Contributors: wpcodefactory, anbinder, karzin, omardabbas, kousikmukherjeeli, aegkr
 Tags: msrp, rrp, marketing, sales, promotion
 Requires at least: 4.7
-Tested up to: 7.1
-Stable tag: 2.1.2
+Tested up to: 7.2
+Stable tag: 2.2.0
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -11,9 +11,9 @@ Show product Manufacturer's Suggested Retail Price (MSRP) in WooCommerce in your
 
 == Description ==
 
-> “Works very well: It works perfect on my website! Highly recommend this plugin” – ⭐⭐⭐⭐⭐  [marcyj](https://wordpress.org/support/topic/works-very-well-462/)
+> “Works very well: It works perfect on my website! Highly recommend this plugin” - ⭐⭐⭐⭐⭐  [marcyj](https://wordpress.org/support/topic/works-very-well-462/)
 
-[Main Page](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme?utm_source=wporg&utm_medium=organic&utm_campaign=readme?utm_source=wporg&utm_medium=organic&utm_campaign=readme "Main Page") | [Demo](https://msrp.instawp.xyz/ "Demo") | [Support Forum](https://wpfactory.com/support/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme?utm_source=wporg&utm_medium=organic&utm_campaign=readme?utm_source=wporg&utm_medium=organic&utm_campaign=readme "Support Forum") | [Documentation & How to](https://wpfactory.com/docs/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme?utm_source=wporg&utm_medium=organic&utm_campaign=readme?utm_source=wporg&utm_medium=organic&utm_campaign=readme "Documentation & How to")
+[Main Page](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme "Main Page") | [Demo](https://msrp.instawp.xyz/ "Demo") | [Support Forum](https://wpfactory.com/support/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme "Support Forum") | [Documentation & How to](https://wpfactory.com/docs/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme "Documentation & How to")
 
 **MSRP (RRP) Pricing for WooCommerce** plugin is your solution to integrate and show product Manufacturer's Suggested Retail Prices (MSRP) within your WooCommerce store.
 
@@ -32,7 +32,7 @@ Plugin main features:
 
 ### 🚀 Full Manage for MSRP Setup ###
 
-Define MSRP for different types of products, whether it was simple or variable (and variation) and  products in your WooCommerce store.
+Define MSRP for different types of products, whether it was simple or variable (and variation) products in your WooCommerce store.
 
 ### 🚀 Variable Product Customization ###
 
@@ -50,22 +50,42 @@ The plugin allows you to show the MSRP and a template (final text) to appear whe
 
 Hide MSRP for products with empty prices or hide regular prices for products on sale, giving you flexibility in how you present pricing information and hide them when unneeded.
 
+### 🚀 Your Own Label and a Shortcode ###
+
+Call it MSRP, RRP, List price or anything else, in one field. Show the MSRP anywhere with the `[alg_wc_msrp]` shortcode.
+
+### 🚀 Cart, Checkout and Mini-Cart Blocks ###
+
+Show the MSRP and the saving under each product in the WooCommerce blocks, not only in the classic cart.
+
+### 🚀 Careful Display ###
+
+Show the MSRP without strike-through and without savings, with a short explanation. Some countries are strict about crossed out suggested prices.
+
+### 🚀 CSV Import and Export ###
+
+The WooCommerce product CSV has an MSRP column, so you can update many products from a spreadsheet.
+
+### 🚀 Warning for Wrong MSRPs ###
+
+See which products have an MSRP lower than their price, and open them in one click.
+
 ### 🚀 Administrative Options ###
 
-You  MSRP management tasks with features like adding MSRP columns to the admin products list and incorporating MSRP fields into quick and bulk editing options.
+Speed up your MSRP management with features like adding MSRP columns to the admin products list and incorporating MSRP fields into quick and bulk editing options.
 
 ### 🚀 Bulk MSRP Creation Tools ###
 
 Efficiently generate MSRP for your entire product catalog with bulk creation tools, you can:
 
-* Generate MSRP by copying current products prices
+* Generate MSRP by copying current regular prices, for all products or only for those without an MSRP
 * Multiply all product prices by a percentage
 * Add a fixed amount to all product prices
 
 > “Good Support: I must say a big Thank you to Tom from the Support team.
-Good Plugin MSRP for WooCommerce.” – ⭐⭐⭐⭐⭐ [maskinluxembourg](https://wordpress.org/support/topic/good-support-254/)
+Good Plugin MSRP for WooCommerce.” - ⭐⭐⭐⭐⭐ [maskinluxembourg](https://wordpress.org/support/topic/good-support-254/)
 
-> “Plugin works great and the support is really here for you: If you’re looking for adding MSRP to your products, this light-weight plugin does the job perfectly and the support truly gives its best to help you with any issue that you may face.” – ⭐⭐⭐⭐⭐ [Mikey](https://wordpress.org/support/topic/plugin-works-great-and-the-support-is-really-here-for-you/)
+> “Plugin works great and the support is really here for you: If you’re looking for adding MSRP to your products, this light-weight plugin does the job perfectly and the support truly gives its best to help you with any issue that you may face.” - ⭐⭐⭐⭐⭐ [Mikey](https://wordpress.org/support/topic/plugin-works-great-and-the-support-is-really-here-for-you/)
 
 ## 🏆 Do More: PRO Version##
 
@@ -73,12 +93,20 @@ All what's listed above (and more) is available in the free version, but for tho
 
 ### 🏆 Customize the full final text ###
 
-The plugin shows label (MSRP), MSRP price, and saving amount. With the Pro verison, you can customize the whole text, and make use of several values like price, saving amount, saving percetage.
+The plugin shows label (MSRP), MSRP price, and saving amount. With the Pro version, you can customize the whole text, and make use of several values like price, saving amount, saving percentage.
 Applicable on product, archive, and cart pages.
 
 ### 🏆 Cart Total Savings Display Options ###
 
-In Cart, you can show the total saving amount for all products added by your customers, so they can see how much they've saved.
+In Cart, you can show the total saving amount for all products added by your customers, so they can see how much they've saved. It works in the classic cart and in the Cart and Checkout blocks.
+
+### 🏆 Savings on Orders and in Emails ###
+
+Add a "You saved" line to the order page and to order emails.
+
+### 🏆 MSRP Source ###
+
+Note where each MSRP comes from and when you checked it. Only you see it.
 
 ### 🏆 Customize & Show MSRP By Country - Geolocation-Based MSRP ###
 
@@ -126,14 +154,14 @@ WPFactory has a diverse range of plugins tailored to enhance your experience:
 ___
 ## ❤️ User Testimonials: See What Others Are Saying!##
 
-> “Plugin does exactly what it promises and works very smoothly! Plugin support is very fast in response. 10/10!” – ⭐⭐⭐⭐⭐ [Vincent Donker](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
+> “Plugin does exactly what it promises and works very smoothly! Plugin support is very fast in response. 10/10!” - ⭐⭐⭐⭐⭐ [Vincent Donker](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
 
-> “Excellent plugin, the developer was quick to respond and easy to work with. Love your work Omar!” – ⭐⭐⭐⭐⭐ [Obed](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
+> “Excellent plugin, the developer was quick to respond and easy to work with. Love your work Omar!” - ⭐⭐⭐⭐⭐ [Obed](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
 
-> “Excellent plugin, developer very responsive with queries and has gone above and beyond to ensure the plugin works with our site. Thanks Omar for all you hard work!” – ⭐⭐⭐⭐⭐ [Joe Batty](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
+> “Excellent plugin, developer very responsive with queries and has gone above and beyond to ensure the plugin works with our site. Thanks Omar for all you hard work!” - ⭐⭐⭐⭐⭐ [Joe Batty](https://wpfactory.com/item/msrp-for-woocommerce/?utm_source=wporg&utm_medium=organic&utm_campaign=readme)
 
 > “Great for MSRP | RRP on WooCommerce: Just working as promised. Some extra options in Pro version.
-Very good and quick support. Can recommend.” – ⭐⭐⭐⭐⭐ [xtel.cz](https://wordpress.org/support/topic/great-for-msrp-rrp-on-woocommerce/)
+Very good and quick support. Can recommend.” - ⭐⭐⭐⭐⭐ [xtel.cz](https://wordpress.org/support/topic/great-for-msrp-rrp-on-woocommerce/)
 
 == Installation ==
 
@@ -159,7 +187,53 @@ Very good and quick support. Can recommend.” – ⭐⭐⭐⭐⭐ [xtel.cz](htt
 **Post-Activation:**
 Once activated, access the plugin's settings by navigating to the “WPFactory” menu and look for the relevant tab.
 
+== Frequently Asked Questions ==
+
+= How do I show the MSRP in another place? =
+
+Use the `[alg_wc_msrp]` shortcode. On a product page it needs no product id, elsewhere add it: `[alg_wc_msrp id="123"]`. To show only one part, add `show="msrp"`, `show="you_save"` or `show="you_save_percent"`.
+
+= Does it work with the Cart and Checkout blocks? =
+
+Yes. New stores have it on. If you update from an older version, turn it on in WPFactory > MSRP > Cart.
+
+= Can I import MSRPs from a spreadsheet? =
+
+Yes. Use the WooCommerce product import with a column named MSRP or RRP.
+
+= Will an update change how my prices look? =
+
+No, except for the bugs listed in the changelog. New options are off for existing stores.
+
 == Changelog ==
+
+= 2.2.0 - 28/12/2026 =
+* Fix - MSRP by currency was not shown at all. (Pro)
+* Fix - MSRP by country: the shop currency amount was shown with the currency of the country when the country had no MSRP. (Pro)
+* Fix - MSRP by country: variable products showed the shop currency instead of the currency of the country. (Pro)
+* Fix - Variable products: savings in percent were too high when prices are shown with tax.
+* Fix - Bulk price converter: the category and tag lists were empty. (Pro)
+* Fix - Bulk price converter: rounding with a coefficient of 0 caused an error. (Pro)
+* Fix - Tools: "Delete all MSRPs" and "Copy" no longer run again when settings are saved on the same page.
+* Fix - Tools: "Copy" used the sale price of products on sale. It now uses the regular price.
+* Fix - "Variable MSRP optimization": saved values are now updated after a bulk change or an import, and are separate for user roles.
+* Fix - Deleted products in the cart no longer cause an error.
+* Dev - New look for the settings and the bulk price converter.
+* Dev - "Label" option and `%label%` placeholder added.
+* Dev - `[alg_wc_msrp]` shortcode added.
+* Dev - MSRP and savings in the Cart, Checkout and Mini-Cart blocks added.
+* Dev - "Careful display" option added.
+* Dev - MSRP column added to the WooCommerce product import and export.
+* Dev - Warning and list of products with an MSRP lower than the price added.
+* Dev - "Copy regular prices to empty MSRPs" tool and "Only change products that have no MSRP" option added.
+* Dev - "Improved rules" option for variable products and cart total savings added. On for new stores only.
+* Dev - Cart total savings in the Cart and Checkout blocks added. (Pro)
+* Dev - "Savings on orders" option added. (Pro)
+* Dev - "MSRP source" option added. (Pro)
+* Tested up to: 7.2.
+* Dev - WPFactory Cross-Selling - Library updated (to v1.2.4).
+* Dev - WPFactory Key Manager - Library updated (to v1.1.3).
+
 
 = 2.1.2 - 23/11/2026 =
 * WC tested up to: 11.3.

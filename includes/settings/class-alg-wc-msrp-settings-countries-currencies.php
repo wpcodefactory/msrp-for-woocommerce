@@ -48,19 +48,10 @@ class Alg_WC_MSRP_Settings_Countries_Currencies extends Alg_WC_MSRP_Settings_Sec
 			),
 			array(
 				'title'             => __( 'MSRP by country', 'msrp-for-woocommerce' ),
-				'desc'              => '<strong>' . __( 'Enable section', 'msrp-for-woocommerce' ) . '</strong>',
+				'desc'              => '<strong>' . __( 'Enable section', 'msrp-for-woocommerce' ) . '</strong>' . Alg_WC_MSRP_Admin_Page::get_pro_badge(),
 				'id'                => 'alg_wc_msrp_by_country_enabled',
 				'default'           => 'no',
 				'type'              => 'checkbox',
-				'desc_tip'          => apply_filters(
-					'alg_wc_msrp_settings',
-					sprintf(
-						'You will need %s plugin to enable "MSRP by country" section.',
-						'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">' .
-							'MSRP (RRP) Pricing for WooCommerce Pro' .
-						'</a>'
-					)
-				),
 				'custom_attributes' => apply_filters(
 					'alg_wc_msrp_settings',
 					array( 'disabled' => 'disabled' )
@@ -115,19 +106,10 @@ class Alg_WC_MSRP_Settings_Countries_Currencies extends Alg_WC_MSRP_Settings_Sec
 			),
 			array(
 				'title'             => __( 'MSRP by currency', 'msrp-for-woocommerce' ),
-				'desc'              => '<strong>' . __( 'Enable section', 'msrp-for-woocommerce' ) . '</strong>',
+				'desc'              => '<strong>' . __( 'Enable section', 'msrp-for-woocommerce' ) . '</strong>' . Alg_WC_MSRP_Admin_Page::get_pro_badge(),
 				'id'                => 'alg_wc_msrp_by_currency_enabled',
 				'default'           => 'no',
 				'type'              => 'checkbox',
-				'desc_tip'          => apply_filters(
-					'alg_wc_msrp_settings',
-					sprintf(
-						'You will need %s plugin to enable "MSRP by currency" section.',
-						'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">' .
-							'MSRP (RRP) Pricing for WooCommerce Pro' .
-						'</a>'
-					)
-				),
 				'custom_attributes' => apply_filters(
 					'alg_wc_msrp_settings',
 					array( 'disabled' => 'disabled' )

@@ -35,6 +35,16 @@ final class Alg_WC_MSRP {
 	public $core = null;
 
 	/**
+	 * Check object.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 *
+	 * @var     Alg_WC_MSRP_Check class instance
+	 */
+	public $check = null;
+
+	/**
 	 * Instance.
 	 *
 	 * @version 1.0.0
@@ -120,6 +130,11 @@ final class Alg_WC_MSRP {
 					$file,
 					true
 				);
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+					'cart_checkout_blocks',
+					$file,
+					true
+				);
 			}
 		}
 	}
@@ -137,6 +152,13 @@ final class Alg_WC_MSRP {
 
 		// Functions
 		require_once plugin_dir_path( __FILE__ ) . 'alg-wc-msrp-functions.php';
+
+		// Import and export, check
+		if ( is_admin() ) {
+			require_once plugin_dir_path( __FILE__ ) . 'class-alg-wc-msrp-admin-page.php';
+			require_once plugin_dir_path( __FILE__ ) . 'class-alg-wc-msrp-csv.php';
+			$this->check = require_once plugin_dir_path( __FILE__ ) . 'class-alg-wc-msrp-check.php';
+		}
 
 		// Bulk price converter tool
 		require_once plugin_dir_path( __FILE__ ) . 'class-alg-wc-msrp-bulk-price-converter-tool.php';
@@ -259,11 +281,32 @@ final class Alg_WC_MSRP {
 	/**
 	 * version_updated.
 	 *
-	 * @version 1.3.2
+	 * New stores start with the improved rules and with the MSRP in the Cart and Checkout blocks.
+	 * Stores that already use the plugin keep what they have.
+	 *
+	 * @version 2.2.0
 	 * @since   1.2.0
 	 */
 	function version_updated() {
+		if ( '' === (string) get_option( 'alg_wc_msrp_version', '' ) && ! $this->has_data() ) {
+			add_option( 'alg_wc_msrp_improved_rules', 'yes' );
+			add_option( 'alg_wc_msrp_display_on_cart_blocks', 'yes' );
+		}
 		update_option( 'alg_wc_msrp_version', $this->version );
+	}
+
+	/**
+	 * Has the plugin been used in this store before?
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function has_data() {
+		global $wpdb;
+		return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			"SELECT EXISTS( SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = '_alg_msrp' LIMIT 1 )
+			OR EXISTS( SELECT 1 FROM {$wpdb->options} WHERE option_name LIKE 'alg\\_wc\\_msrp\\_%' LIMIT 1 )"
+		);
 	}
 
 	/**

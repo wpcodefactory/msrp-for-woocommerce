@@ -141,6 +141,9 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 				foreach ( $product_ids as $_product_id ) {
 					$this->change_price( $_product_id, $product_id, 'alg_msrp', 0, 0 );
 				}
+				if ( ! $this->atts['is_preview'] ) {
+					alg_wc_msrp()->core->delete_msrp_transients( $product_id );
+				}
 			}
 			$offset += $block_size;
 		}
@@ -154,6 +157,11 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 	 * @since   1.7.0
 	 */
 	function change_price( $product_id, $parent_product_id, $price_type, $min_price = 0, $max_price = 0 ) {
+
+		// Keep MSRPs that are already there
+		if ( $this->atts['only_empty'] && '' !== (string) get_post_meta( $product_id, '_' . $price_type, true ) ) {
+			return;
+		}
 
 		// Price calculation
 		$type           = $this->atts['price_types'];
@@ -252,7 +260,7 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 				implode( ', ', $_product_tags ),
 				'<code>' . str_replace( 'alg_', ' ', $price_type ) . '</code>',
 				( is_numeric( $price ) ? wc_price( $price ) : $price ),
-				'<span' . ( $modified_price != $price ? ' style="color:orange;"' : '' ) . '>' .
+				'<span' . ( $modified_price != $price ? ' class="is-changed"' : '' ) . '>' .
 					( is_numeric( $modified_price ) ? wc_price( $modified_price ) : $modified_price ) .
 				'</span>',
 			);
@@ -287,13 +295,45 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 	 * @since   1.7.0
 	 */
 	function add_bulk_price_converter_tool() {
-		add_submenu_page(
+		$hook = add_submenu_page(
 			'woocommerce',
 			__( 'MSRP Bulk Price Converter Tool', 'msrp-for-woocommerce' ),
 			__( 'MSRP Bulk Price Converter', 'msrp-for-woocommerce' ),
 			'manage_woocommerce',
 			'bulk-msrp-price-converter-tool',
 			array( $this, 'create_bulk_price_converter_tool' )
+		);
+		if ( $hook ) {
+			add_action( 'admin_print_styles-' . $hook, array( 'Alg_WC_MSRP_Admin_Page', 'enqueue' ) );
+			add_action( 'load-' . $hook, array( $this, 'add_header' ) );
+		}
+	}
+
+	/**
+	 * add_header.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function add_header() {
+		add_action( 'all_admin_notices', array( $this, 'output_header' ), 0 );
+	}
+
+	/**
+	 * output_header.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function output_header() {
+		Alg_WC_MSRP_Admin_Page::output_header(
+			array(
+				''                     => __( 'General', 'msrp-for-woocommerce' ),
+				'cart'                 => __( 'Cart', 'msrp-for-woocommerce' ),
+				'countries_currencies' => __( 'Countries & Currencies', 'msrp-for-woocommerce' ),
+				'admin_advanced'       => __( 'Admin & Advanced', 'msrp-for-woocommerce' ),
+			),
+			null
 		);
 	}
 
@@ -318,277 +358,226 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 	 */
 	function create_bulk_price_converter_tool() {
 
-		$step  = 1 / pow( 10, get_option( 'alg_wc_bulk_price_converter_step', 6 ) );
+		$step   = 1 / pow( 10, get_option( 'alg_wc_bulk_price_converter_step', 6 ) );
+		$locked = apply_filters( 'alg_wc_msrp_bpc_settings', 'disabled' );
 
 		?>
-		<div class="wrap">
-
-			<a
-				style="float: right;"
-				href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=alg_wc_msrp&section=admin_advanced' ) ); ?>"
-			>
-				<?php esc_html_e( 'MSRP Admin & Advanced settings', 'msrp-for-woocommerce' ); ?>
-			</a>
+		<div class="wrap alg-wc-msrp-tool">
 
 			<h1><?php esc_html_e( 'MSRP Bulk Price Converter Tool', 'msrp-for-woocommerce' ); ?></h1>
+			<p><?php esc_html_e( 'Sets the MSRP of many products at once, calculated from their prices. Preview first: nothing is saved until you click "Change prices".', 'msrp-for-woocommerce' ); ?></p>
 
-			<form method="post" action="">
+			<div class="alg-wc-msrp">
 
-				<h2><?php esc_html_e( 'General Options', 'msrp-for-woocommerce' ); ?></h2>
+				<form method="post" action="">
 
-				<table class="widefat striped">
-					<tbody>
-						<tr>
-							<th style="width: 200px;">
-								<?php echo wp_kses_post( '<strong>Multiply</strong> all product prices by', 'msrp-for-woocommerce' ); ?>
-							</th>
-							<td>
-								<input
-									style="min-width: 200px;"
-									type="number"
-									step="<?php echo esc_attr( $step ); ?>"
-									min="<?php echo esc_attr( $step ); ?>"
-									name="alg_wc_msrp_bpc_multiply_prices_by"
-									id="alg_wc_msrp_bpc_multiply_prices_by"
-									value="<?php echo esc_attr( $this->atts['multiply_prices_by'] ); ?>"
-								>
-							</td>
-						</tr>
-						<tr>
-							<th style="width: 200px;">
-								<?php echo wp_kses_post( '<strong>Add</strong> to all product prices', 'msrp-for-woocommerce' ); ?>
-							</th>
-							<td>
-								<input
-									style="min-width: 200px;"
-									type="number"
-									step="<?php echo esc_attr( $step ); ?>"
-									name="alg_wc_msrp_bpc_add_to_price"
-									id="alg_wc_msrp_bpc_add_to_price"
-									value="<?php echo esc_attr( $this->atts['add_to_price'] ); ?>"
-								>
-							</td>
-						</tr>
-						<tr>
-							<th style="width: 200px;">
-								<?php esc_html_e( 'Base Price', 'msrp-for-woocommerce' ); ?>
-							</th>
-							<td>
-								<select style="min-width: 200px;" name="alg_wc_msrp_bpc_price_types">
-									<option value="regular_price"<?php selected( 'regular_price', $this->atts['price_types'] ); ?>>
-										<?php esc_html_e( 'Regular prices only', 'msrp-for-woocommerce' ); ?>
-									</option>
-									<option value="sale_price"<?php selected( 'sale_price', $this->atts['price_types'] ); ?>>
-										<?php esc_html_e( 'Sale prices only', 'msrp-for-woocommerce' ); ?>
-									</option>
-								</select>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-
-				<h2><?php esc_html_e( 'Products', 'msrp-for-woocommerce' ); ?></h2>
-				<?php
-				echo wp_kses_post( apply_filters(
-					'alg_wc_msrp_bpc_settings',
-					' <p><em>' .
-						sprintf(
-							/* Translators: %s: Plugin link. */
-							__( 'You will need %s plugin to change values in this section.', 'msrp-for-woocommerce' ),
-							'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">MSRP (RRP) for WooCommerce Pro</a>'
-						) .
-					'</em></p>'
-				) );
-				?>
-
-				<table class="widefat striped">
-					<tbody>
-						<tr>
-							<th style="width: 200px;">
-								<?php echo wp_kses_post( 'Products <strong>category</strong>', 'msrp-for-woocommerce' ); ?>
-							</th>
-							<td>
-								<select
-									style="min-width: 200px;"
-									name="alg_wc_msrp_bpc_product_cats"
-									<?php echo esc_attr( apply_filters( 'alg_wc_msrp_bpc_settings', 'disabled' ) ); ?>
-								>
-									<?php echo wp_kses_post( $this->get_terms_options( 'product_cat', $this->atts['product_cats'] ) ); ?>
-								</select>
-							</td>
-						</tr>
-						<tr>
-							<th style="width: 200px;">
-								<?php echo wp_kses_post( 'Products <strong>tag</strong>', 'msrp-for-woocommerce' ); ?>
-							</th>
-							<td>
-								<select
-									style="min-width: 200px;"
-									name="alg_wc_msrp_bpc_product_tags"
-									<?php echo esc_attr( apply_filters( 'alg_wc_msrp_bpc_settings', 'disabled' ) ); ?>
-								>
-									<?php echo wp_kses_post( $this->get_terms_options( 'product_tag', $this->atts['product_tags'] ) ); ?>
-								</select>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-
-				<h2><?php esc_html_e( 'Final Price Correction', 'msrp-for-woocommerce' ); ?></h2>
-				<?php
-				echo wp_kses_post( apply_filters(
-					'alg_wc_msrp_bpc_settings',
-					' <p><em>' .
-						sprintf(
-							/* Translators: %s: Plugin link. */
-							__( 'You will need %s plugin to change values in this section.', 'msrp-for-woocommerce' ),
-							'<a target="_blank" href="https://wpfactory.com/item/msrp-for-woocommerce/">MSRP (RRP) for WooCommerce Pro</a>'
-						) .
-					'</em></p>'
-				) );
-				?>
-
-				<table class="widefat striped">
-					<tbody>
-						<tr>
-							<th style="width: 200px;">
-								<strong><?php esc_html_e( 'Rounding function', 'msrp-for-woocommerce' ); ?></strong>
-							</th>
-							<td>
-								<select
-									style="min-width: 200px;"
-									name="alg_wc_msrp_bpc_round_function"
-									<?php echo esc_attr( apply_filters( 'alg_wc_msrp_bpc_settings', 'disabled' ) ); ?>
-								>
-									<option value="none"<?php selected( 'none', $this->atts['round_function'] ); ?>>
-										<?php esc_html_e( 'None', 'msrp-for-woocommerce' ); ?>
-									</option>
-									<option value="round"<?php selected( 'round', $this->atts['round_function'] ); ?>>
-										<?php esc_html_e( 'Round', 'msrp-for-woocommerce' ); ?>
-									</option>
-									<option value="floor"<?php selected( 'floor', $this->atts['round_function'] ); ?>>
-										<?php esc_html_e( 'Floor', 'msrp-for-woocommerce' ); ?>
-									</option>
-									<option value="ceil"<?php selected( 'ceil', $this->atts['round_function'] ); ?>>
-										<?php esc_html_e( 'Ceil', 'msrp-for-woocommerce' ); ?>
-									</option>
-								</select>
-							</td>
-						</tr>
-						<tr>
-							<th style="width: 200px;">
-								<?php echo wp_kses_post( 'Rounding <strong>coefficient</strong>', 'msrp-for-woocommerce' ); ?>
-								<span
-									style="cursor: pointer; float: right; line-height: 15px; width: 15px; border-radius: 50%; background-color: gray; color: white; font-weight: bold; font-size: x-small; text-align: center;"
-									title="<?php esc_attr_e( 'Ignored if "Rounding function" is set to "None".', 'msrp-for-woocommerce' ); ?>"
-								>
-									&quest;
-								</span>
-							</th>
-							<td>
-								<input
-									style="min-width: 200px;"
-									type="number"
-									step="<?php echo esc_attr( $step ); ?>"
-									min="<?php echo esc_attr( $step ); ?>"
-									name="alg_wc_msrp_bpc_round_coef"
-									id="alg_wc_msrp_bpc_round_coef"
-									value="<?php echo esc_attr( $this->atts['round_coef'] ); ?>"
-									<?php echo esc_attr( apply_filters( 'alg_wc_msrp_bpc_settings', 'disabled' ) ); ?>
-								>
-							</td>
-						</tr>
-						<tr>
-							<th style="width: 200px;">
-								<?php echo wp_kses_post( '<strong>"Pretty prices"</strong> threshold', 'msrp-for-woocommerce' ); ?>
-								<span
-									style="cursor: pointer; float: right; line-height: 15px; width: 15px; border-radius: 50%; background-color: gray; color: white; font-weight: bold; font-size: x-small; text-align: center;"
-									title="<?php esc_attr_e( 'Ignored if set to zero.', 'msrp-for-woocommerce' ); ?>"
-								>
-									&quest;
-								</span>
-							</th>
-							<td>
-								<input
-									style="min-width: 200px;"
-									type="number"
-									step="<?php echo esc_attr( $step ); ?>"
-									min="0"
-									name="alg_wc_msrp_bpc_pretty_prices_threshold"
-									id="alg_wc_msrp_bpc_pretty_prices_threshold"
-									value="<?php echo esc_attr( $this->atts['pretty_prices_threshold'] ); ?>"
-									<?php echo esc_attr( apply_filters( 'alg_wc_msrp_bpc_settings', 'disabled' ) ); ?>
-								>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-
-				<p>
-					<input
-						class="button-primary"
-						type="submit"
-						name="alg_wc_msrp_bpc_preview_prices"
-						id="alg_wc_msrp_bpc_preview_prices"
-						value="<?php esc_attr_e( 'Preview prices', 'msrp-for-woocommerce' ); ?>"
-					>
-					<input
-						class="button-primary"
-						type="submit"
-						name="alg_wc_msrp_bpc_change_prices"
-						id="alg_wc_msrp_bpc_change_prices"
-						style="background: red; border-color: red; box-shadow: 0 1px 0 red; text-shadow: 0 -1px 1px #a00,1px 0 1px #a00,0 1px 1px #a00,-1px 0 1px #a00;"
-						value="<?php esc_attr_e( 'Change prices', 'msrp-for-woocommerce' ); ?>"
-						onclick="return confirm('<?php esc_attr_e( 'There is no undo for this action.', 'msrp-for-woocommerce' ); ?> <?php esc_attr_e( 'Are you sure?', 'msrp-for-woocommerce' ); ?>')"
-					>
-					<a class="button" href=""><?php esc_html_e( 'Reset', 'msrp-for-woocommerce' ); ?></a>
-				</p>
-
-				<?php wp_nonce_field( 'alg_wc_msrp_bpc_action', 'alg_wc_msrp_bpc_nonce' ); ?>
-
-			</form>
-
-			<?php if ( $this->atts['is_change'] || $this->atts['is_preview'] ) { ?>
-
-				<h2><?php esc_html_e( 'Results', 'msrp-for-woocommerce' ); ?></h2>
-
-				<?php if ( ! empty( $this->result ) ) { ?>
-
-					<table class="widefat striped">
-						<tbody>
-
+					<div class="alg-wc-msrp-card">
+						<h2><?php esc_html_e( 'General Options', 'msrp-for-woocommerce' ); ?></h2>
+						<table class="form-table">
 							<tr>
-								<th><?php esc_html_e( 'Product', 'msrp-for-woocommerce' ); ?></th>
-								<th><?php esc_html_e( 'Categories', 'msrp-for-woocommerce' ); ?></th>
-								<th><?php esc_html_e( 'Tags', 'msrp-for-woocommerce' ); ?></th>
-								<th><?php esc_html_e( 'Price Type', 'msrp-for-woocommerce' ); ?></th>
-								<th><?php esc_html_e( 'Original Price', 'msrp-for-woocommerce' ); ?></th>
-								<th><?php esc_html_e( 'Modified Price', 'msrp-for-woocommerce' ); ?></th>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_multiply_prices_by"><?php echo wp_kses_post( __( '<strong>Multiply</strong> all product prices by', 'msrp-for-woocommerce' ) ); ?></label>
+								</th>
+								<td class="forminp">
+									<input
+										type="number"
+										step="<?php echo esc_attr( $step ); ?>"
+										min="<?php echo esc_attr( $step ); ?>"
+										name="alg_wc_msrp_bpc_multiply_prices_by"
+										id="alg_wc_msrp_bpc_multiply_prices_by"
+										value="<?php echo esc_attr( $this->atts['multiply_prices_by'] ); ?>"
+									>
+								</td>
 							</tr>
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_add_to_price"><?php echo wp_kses_post( __( '<strong>Add</strong> to all product prices', 'msrp-for-woocommerce' ) ); ?></label>
+								</th>
+								<td class="forminp">
+									<input
+										type="number"
+										step="<?php echo esc_attr( $step ); ?>"
+										name="alg_wc_msrp_bpc_add_to_price"
+										id="alg_wc_msrp_bpc_add_to_price"
+										value="<?php echo esc_attr( $this->atts['add_to_price'] ); ?>"
+									>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_price_types"><?php esc_html_e( 'Base Price', 'msrp-for-woocommerce' ); ?></label>
+								</th>
+								<td class="forminp">
+									<select name="alg_wc_msrp_bpc_price_types" id="alg_wc_msrp_bpc_price_types">
+										<option value="regular_price"<?php selected( 'regular_price', $this->atts['price_types'] ); ?>><?php esc_html_e( 'Regular prices only', 'msrp-for-woocommerce' ); ?></option>
+										<option value="sale_price"<?php selected( 'sale_price', $this->atts['price_types'] ); ?>><?php esc_html_e( 'Sale prices only', 'msrp-for-woocommerce' ); ?></option>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row" class="titledesc"><?php esc_html_e( 'Keep existing MSRPs', 'msrp-for-woocommerce' ); ?></th>
+								<td class="forminp forminp-checkbox">
+									<label for="alg_wc_msrp_bpc_only_empty">
+										<input type="checkbox" name="alg_wc_msrp_bpc_only_empty" id="alg_wc_msrp_bpc_only_empty" value="1"<?php checked( $this->atts['only_empty'] ); ?>>
+										<?php esc_html_e( 'Only change products that have no MSRP', 'msrp-for-woocommerce' ); ?>
+									</label>
+								</td>
+							</tr>
+						</table>
+					</div>
 
-							<?php foreach ( $this->result as $row ) { ?>
+					<div class="alg-wc-msrp-card">
+						<h2><?php esc_html_e( 'Products', 'msrp-for-woocommerce' ); ?><?php echo wp_kses_post( Alg_WC_MSRP_Admin_Page::get_pro_badge() ); ?></h2>
+						<table class="form-table">
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_product_cats"><?php echo wp_kses_post( __( 'Products <strong>category</strong>', 'msrp-for-woocommerce' ) ); ?></label>
+								</th>
+								<td class="forminp">
+									<select name="alg_wc_msrp_bpc_product_cats" id="alg_wc_msrp_bpc_product_cats" <?php echo esc_attr( $locked ); ?>>
+										<?php echo wp_kses( $this->get_terms_options( 'product_cat', $this->atts['product_cats'] ), $this->get_allowed_options_html() ); ?>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_product_tags"><?php echo wp_kses_post( __( 'Products <strong>tag</strong>', 'msrp-for-woocommerce' ) ); ?></label>
+								</th>
+								<td class="forminp">
+									<select name="alg_wc_msrp_bpc_product_tags" id="alg_wc_msrp_bpc_product_tags" <?php echo esc_attr( $locked ); ?>>
+										<?php echo wp_kses( $this->get_terms_options( 'product_tag', $this->atts['product_tags'] ), $this->get_allowed_options_html() ); ?>
+									</select>
+								</td>
+							</tr>
+						</table>
+					</div>
 
-								<tr>
-									<th><?php echo wp_kses_post( $row[0] ); ?></th>
-									<th><?php echo wp_kses_post( $row[1] ); ?></th>
-									<th><?php echo wp_kses_post( $row[2] ); ?></th>
-									<th><?php echo wp_kses_post( $row[3] ); ?></th>
-									<th><?php echo wp_kses_post( $row[4] ); ?></th>
-									<th><?php echo wp_kses_post( $row[5] ); ?></th>
-								</tr>
+					<div class="alg-wc-msrp-card">
+						<h2><?php esc_html_e( 'Final Price Correction', 'msrp-for-woocommerce' ); ?><?php echo wp_kses_post( Alg_WC_MSRP_Admin_Page::get_pro_badge() ); ?></h2>
+						<table class="form-table">
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_round_function"><?php esc_html_e( 'Rounding function', 'msrp-for-woocommerce' ); ?></label>
+								</th>
+								<td class="forminp">
+									<select name="alg_wc_msrp_bpc_round_function" id="alg_wc_msrp_bpc_round_function" <?php echo esc_attr( $locked ); ?>>
+										<option value="none"<?php selected( 'none', $this->atts['round_function'] ); ?>><?php esc_html_e( 'None', 'msrp-for-woocommerce' ); ?></option>
+										<option value="round"<?php selected( 'round', $this->atts['round_function'] ); ?>><?php esc_html_e( 'Round', 'msrp-for-woocommerce' ); ?></option>
+										<option value="floor"<?php selected( 'floor', $this->atts['round_function'] ); ?>><?php esc_html_e( 'Floor', 'msrp-for-woocommerce' ); ?></option>
+										<option value="ceil"<?php selected( 'ceil', $this->atts['round_function'] ); ?>><?php esc_html_e( 'Ceil', 'msrp-for-woocommerce' ); ?></option>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_round_coef"><?php echo wp_kses_post( __( 'Rounding <strong>coefficient</strong>', 'msrp-for-woocommerce' ) ); ?></label>
+								</th>
+								<td class="forminp">
+									<input
+										type="number"
+										step="<?php echo esc_attr( $step ); ?>"
+										min="<?php echo esc_attr( $step ); ?>"
+										name="alg_wc_msrp_bpc_round_coef"
+										id="alg_wc_msrp_bpc_round_coef"
+										value="<?php echo esc_attr( $this->atts['round_coef'] ); ?>"
+										<?php echo esc_attr( $locked ); ?>
+									>
+									<p class="description"><?php esc_html_e( 'Ignored if "Rounding function" is set to "None".', 'msrp-for-woocommerce' ); ?> <?php esc_html_e( 'For example, 0.05 rounds to the nearest 0.05.', 'msrp-for-woocommerce' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row" class="titledesc">
+									<label for="alg_wc_msrp_bpc_pretty_prices_threshold"><?php echo wp_kses_post( __( '<strong>"Pretty prices"</strong> threshold', 'msrp-for-woocommerce' ) ); ?></label>
+								</th>
+								<td class="forminp">
+									<input
+										type="number"
+										step="<?php echo esc_attr( $step ); ?>"
+										min="0"
+										name="alg_wc_msrp_bpc_pretty_prices_threshold"
+										id="alg_wc_msrp_bpc_pretty_prices_threshold"
+										value="<?php echo esc_attr( $this->atts['pretty_prices_threshold'] ); ?>"
+										<?php echo esc_attr( $locked ); ?>
+									>
+									<p class="description"><?php esc_html_e( 'Ignored if set to zero.', 'msrp-for-woocommerce' ); ?> <?php esc_html_e( 'Prices below it end in .99, other prices end in 9.', 'msrp-for-woocommerce' ); ?></p>
+								</td>
+							</tr>
+						</table>
+					</div>
 
-							<?php } ?>
+					<p class="submit">
+						<input
+							class="button-primary"
+							type="submit"
+							name="alg_wc_msrp_bpc_preview_prices"
+							id="alg_wc_msrp_bpc_preview_prices"
+							value="<?php esc_attr_e( 'Preview prices', 'msrp-for-woocommerce' ); ?>"
+						>
+						<input
+							class="button is-danger"
+							type="submit"
+							name="alg_wc_msrp_bpc_change_prices"
+							id="alg_wc_msrp_bpc_change_prices"
+							value="<?php esc_attr_e( 'Change prices', 'msrp-for-woocommerce' ); ?>"
+							onclick="return confirm('<?php echo esc_js( __( 'There is no undo for this action.', 'msrp-for-woocommerce' ) . ' ' . __( 'Are you sure?', 'msrp-for-woocommerce' ) ); ?>')"
+						>
+						<a class="button" href=""><?php esc_html_e( 'Reset', 'msrp-for-woocommerce' ); ?></a>
+					</p>
 
-						</tbody>
-					</table>
+					<?php wp_nonce_field( 'alg_wc_msrp_bpc_action', 'alg_wc_msrp_bpc_nonce' ); ?>
 
-				<?php } else { ?>
+				</form>
 
-					<p><em><?php esc_html_e( 'No products.', 'msrp-for-woocommerce' ); ?></em></p>
+				<?php if ( $this->atts['is_change'] || $this->atts['is_preview'] ) { ?>
+
+					<div class="alg-wc-msrp-card alg-wc-msrp-results">
+
+						<h2>
+							<?php
+							if ( empty( $this->result ) ) {
+								esc_html_e( 'No products.', 'msrp-for-woocommerce' );
+							} elseif ( $this->atts['is_preview'] ) {
+								/* Translators: %d: Number of prices. */
+								echo esc_html( sprintf( _n( 'Preview: %d price. Nothing is saved yet.', 'Preview: %d prices. Nothing is saved yet.', count( $this->result ), 'msrp-for-woocommerce' ), count( $this->result ) ) );
+							} else {
+								/* Translators: %d: Number of prices. */
+								echo esc_html( sprintf( _n( 'Results: %d price', 'Results: %d prices', count( $this->result ), 'msrp-for-woocommerce' ), count( $this->result ) ) );
+							}
+							?>
+						</h2>
+
+						<?php if ( ! empty( $this->result ) ) { ?>
+
+							<table>
+								<thead>
+									<tr>
+										<th scope="col"><?php esc_html_e( 'Product', 'msrp-for-woocommerce' ); ?></th>
+										<th scope="col"><?php esc_html_e( 'Categories', 'msrp-for-woocommerce' ); ?></th>
+										<th scope="col"><?php esc_html_e( 'Tags', 'msrp-for-woocommerce' ); ?></th>
+										<th scope="col"><?php esc_html_e( 'Price', 'msrp-for-woocommerce' ); ?></th>
+										<th scope="col"><?php echo esc_html( alg_wc_msrp()->core->get_label() ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ( $this->result as $row ) { ?>
+										<tr>
+											<td><?php echo wp_kses_post( $row[0] ); ?></td>
+											<td><?php echo wp_kses_post( $row[1] ); ?></td>
+											<td><?php echo wp_kses_post( $row[2] ); ?></td>
+											<td><?php echo wp_kses_post( $row[4] ); ?></td>
+											<td><?php echo wp_kses_post( $row[5] ); ?></td>
+										</tr>
+									<?php } ?>
+								</tbody>
+							</table>
+
+						<?php } ?>
+
+					</div>
 
 				<?php } ?>
 
-			<?php } ?>
+			</div>
 
 		</div>
 		<?php
@@ -613,10 +602,21 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 			'round_function'          => isset( $_POST['alg_wc_msrp_bpc_round_function'] )          ? sanitize_text_field( wp_unslash( $_POST['alg_wc_msrp_bpc_round_function'] ) ) : 'none',
 			'round_coef'              => isset( $_POST['alg_wc_msrp_bpc_round_coef'] )              ? floatval( $_POST['alg_wc_msrp_bpc_round_coef'] )                              : 0.05,
 			'pretty_prices_threshold' => isset( $_POST['alg_wc_msrp_bpc_pretty_prices_threshold'] ) ? floatval( $_POST['alg_wc_msrp_bpc_pretty_prices_threshold'] )                 : 0,
+			'only_empty'              => isset( $_POST['alg_wc_msrp_bpc_only_empty'] ),
 			'is_preview'              => isset( $_POST['alg_wc_msrp_bpc_preview_prices'] ),
 			'is_change'               => isset( $_POST['alg_wc_msrp_bpc_change_prices'] ),
 		);
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
+	}
+
+	/**
+	 * Tags allowed in the options of a list.
+	 *
+	 * @version 2.2.0
+	 * @since   2.2.0
+	 */
+	function get_allowed_options_html() {
+		return array( 'option' => array( 'value' => true, 'selected' => true ) );
 	}
 
 	/**
@@ -644,8 +644,8 @@ class Alg_WC_MSRP_Bulk_Price_Converter_Tool {
 			! is_wp_error( $product_terms )
 		) {
 			foreach ( $product_terms as $product_term ) {
-				$terms_html .= '<option value="' . $product_term->slug . '"' . selected( $product_term->slug, $terms, false ) . '>' .
-					$product_term->name .
+				$terms_html .= '<option value="' . esc_attr( $product_term->slug ) . '"' . selected( $product_term->slug, $terms, false ) . '>' .
+					esc_html( $product_term->name ) .
 				'</option>';
 			}
 		}

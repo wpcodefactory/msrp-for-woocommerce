@@ -47,6 +47,13 @@ class Alg_WC_MSRP_Core {
 	public $saved_get_variable_msrp;
 
 	/**
+	 * Is the MSRP column of the admin products list being printed?
+	 *
+	 * @since 2.2.1
+	 */
+	public $is_products_list = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @version 2.1.0
@@ -432,7 +439,7 @@ class Alg_WC_MSRP_Core {
 					$cart_item['variation_id'] :
 					$cart_item['product_id']
 				);
-				if ( ! empty( $msrp_data['msrp'] ) ) {
+				if ( ! empty( $msrp_data['msrp'] ) && $this->is_shop_currency( $msrp_data['currency'] ) ) {
 					$savings += (
 						( $cart_item['data']->get_price() - $msrp_data['msrp'] ) *
 						$cart_item['quantity']
@@ -472,13 +479,22 @@ class Alg_WC_MSRP_Core {
 		$args          = array( 'qty' => 1, 'display_context' => 'cart' );
 		$msrp          = (float) wc_get_price_to_display( $product, array_merge( $args, array( 'price' => $data['msrp'] ) ) );
 		$price         = (float) wc_get_price_to_display( $product, array_merge( $args, array( 'price' => ( is_numeric( $price ) ? $price : 0 ) ) ) );
-		$same_currency = in_array( $data['currency'], array( '', get_woocommerce_currency() ), true );
 		return array(
 			'msrp'     => $msrp,
 			'price'    => $price,
 			'currency' => $data['currency'],
-			'savings'  => ( $same_currency ? max( 0, $msrp - $price ) : 0 ),
+			'savings'  => ( $this->is_shop_currency( $data['currency'] ) ? max( 0, $msrp - $price ) : 0 ),
 		);
+	}
+
+	/**
+	 * Check if an MSRP is in the currency of the prices. Otherwise there is no way to know the savings.
+	 *
+	 * @version 2.2.1
+	 * @since   2.2.1
+	 */
+	function is_shop_currency( $currency ) {
+		return in_array( $currency, array( '', get_woocommerce_currency() ), true );
 	}
 
 	/**
@@ -736,6 +752,10 @@ class Alg_WC_MSRP_Core {
 		if ( 'msrp' === $column ) {
 			$product_id = get_the_ID();
 			$product    = wc_get_product( $product_id );
+
+			// "Required user role(s)" is for customers only
+			$this->is_products_list = true;
+
 			if ( $product->is_type( 'variable' ) ) {
 				echo wp_kses_post( $this->get_variable_msrp( $product ) );
 			} else {
@@ -749,6 +769,8 @@ class Alg_WC_MSRP_Core {
 					);
 				}
 			}
+
+			$this->is_products_list = false;
 		}
 	}
 
@@ -1194,11 +1216,14 @@ class Alg_WC_MSRP_Core {
 	/**
 	 * get_post_or_parent_meta.
 	 *
-	 * @version 1.1.0
+	 * With a key (a country or a currency), the parent is also used if the variation has no value for that key.
+	 *
+	 * @version 2.2.1
 	 * @since   1.1.0
 	 */
-	function get_post_or_parent_meta( $product_id, $meta_key ) {
-		if ( '' == ( $msrp = get_post_meta( $product_id, $meta_key, true ) ) ) {
+	function get_post_or_parent_meta( $product_id, $meta_key, $key = false ) {
+		$msrp = get_post_meta( $product_id, $meta_key, true );
+		if ( '' == $msrp || ( false !== $key && empty( $msrp[ $key ] ) ) ) {
 			$product = wc_get_product( $product_id );
 			$msrp    = ( $product ? get_post_meta( $product->get_parent_id(), $meta_key, true ) : '' );
 		}
@@ -1212,7 +1237,7 @@ class Alg_WC_MSRP_Core {
 	 * @since   1.3.3
 	 */
 	function check_user_role() {
-		return apply_filters( 'alg_wc_msrp_check_user_role', true, $this );
+		return $this->is_products_list || apply_filters( 'alg_wc_msrp_check_user_role', true, $this );
 	}
 
 	/**
@@ -1230,8 +1255,8 @@ class Alg_WC_MSRP_Core {
 		$msrp       = '';
 		$currency   = '';
 		if ( ! empty( $this->options['msrp_countries'] ) ) {
-			$msrp_by_country  = $this->get_post_or_parent_meta( $product_id, '_alg_msrp_by_country' );
 			$country_code     = $this->get_visitors_country_by_ip();
+			$msrp_by_country  = $this->get_post_or_parent_meta( $product_id, '_alg_msrp_by_country', $country_code );
 			if ( ! empty( $msrp_by_country[ $country_code ] ) ) { // If it is empty, the default MSRP is in the shop's currency.
 				$currency   = ( isset( $this->options['msrp_countries_currencies'][ $country_code ] ) ? $this->options['msrp_countries_currencies'][ $country_code ] : '' );
 				$msrp       = $msrp_by_country[ $country_code ];
@@ -1241,8 +1266,8 @@ class Alg_WC_MSRP_Core {
 			( '' == $msrp || 0 == $msrp ) &&
 			! empty( $this->options['msrp_currencies'] )
 		) {
-			$msrp_by_currency = $this->get_post_or_parent_meta( $product_id, '_alg_msrp_by_currency' );
 			$currency_code    = get_woocommerce_currency();
+			$msrp_by_currency = $this->get_post_or_parent_meta( $product_id, '_alg_msrp_by_currency', $currency_code );
 			if ( ! empty( $msrp_by_currency[ $currency_code ] ) ) {
 				$currency   = $currency_code;
 				$msrp       = apply_filters( 'alg_wc_msrp_by_currency', $msrp_by_currency[ $currency ], $product_id, $currency );
@@ -1435,6 +1460,7 @@ class Alg_WC_MSRP_Core {
 			'country'              => ( ! empty( $this->options['msrp_countries'] ) ? $this->get_visitors_country_by_ip() : '' ),
 			'currency'             => ( ! empty( $this->options['msrp_currencies'] ) ? get_woocommerce_currency() : '' ),
 			'price_filter_enabled' => $this->options['is_msrp_apply_price_filter_enabled'],
+			'rules'                => '2.2.1', // Change it when the calculation changes, so that old saved values are not used.
 			'shop_currency'        => get_woocommerce_currency(),
 			'is_visible'           => (bool) $this->check_user_role(),
 			'tax'                  => ( $is_tax ? array( get_option( 'woocommerce_tax_display_shop' ), WC_Tax::get_rates( $product->get_tax_class() ), ! empty( WC()->customer ) && WC()->customer->get_is_vat_exempt() ) : '' ),
@@ -1504,6 +1530,9 @@ class Alg_WC_MSRP_Core {
 		foreach ( $this->get_available_variations_ids( $product ) as $variation_id ) {
 			$msrp = $this->get_msrp( $variation_id );
 			if ( '' != $msrp['msrp'] ) {
+				if ( 'msrp' !== $type && ! $this->is_shop_currency( $msrp['currency'] ) ) {
+					continue;
+				}
 				if ( 'you_save' === $type ) {
 					$variation_product = wc_get_product( $variation_id );
 					$msrp['msrp']     -= $variation_product->get_price();
@@ -1680,9 +1709,12 @@ class Alg_WC_MSRP_Core {
 			$msrp_data  = $this->get_msrp( $product_id );
 			$msrp       = $msrp_data['msrp'];
 
+			// The cart has its own tax setting
+			$display_context = ( 'cart' === $section_id ? 'cart' : 'shop' );
+
 			// Price including tax
 			if ( ! empty( $msrp ) ) {
-				$msrp = wc_get_price_to_display($product, array('qty' => 1, 'price' => $msrp ) );
+				$msrp = wc_get_price_to_display( $product, array( 'qty' => 1, 'price' => $msrp, 'display_context' => $display_context ) );
 			}
 
 			$currency   = $msrp_data['currency'];
@@ -1699,7 +1731,7 @@ class Alg_WC_MSRP_Core {
 				}
 			}
 			$price = $product->get_price();
-			$price = wc_get_price_to_display($product, array('qty' => 1, 'price' => $price ) );
+			$price = wc_get_price_to_display( $product, array( 'qty' => 1, 'price' => $price, 'display_context' => $display_context ) );
 			if ( ! is_numeric( $price ) ) {
 				$price = 0;
 			}
@@ -1709,7 +1741,7 @@ class Alg_WC_MSRP_Core {
 			) {
 				return $price_html;
 			}
-			$diff = $msrp - $price;
+			$diff = ( $this->is_shop_currency( $currency ) ? $msrp - $price : 0 );
 			$replaced_values = array(
 				'%price%'            => wc_price( $price ),
 				'%msrp%'             => wc_price( $msrp, array( 'currency' => $currency ) ),

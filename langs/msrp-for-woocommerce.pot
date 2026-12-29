@@ -2,14 +2,14 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: MSRP (RRP) Pricing for WooCommerce 2.2.0\n"
+"Project-Id-Version: MSRP (RRP) Pricing for WooCommerce 2.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/msrp-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T10:39:58+00:00\n"
+"POT-Creation-Date: 2026-12-29T17:34:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: msrp-for-woocommerce\n"
@@ -105,8 +105,8 @@ msgid "Get the Pro version"
 msgstr ""
 
 #: includes/class-alg-wc-msrp-bulk-price-converter-tool.php:71
-#: includes/class-alg-wc-msrp-core.php:879
-#: includes/class-alg-wc-msrp-core.php:1065
+#: includes/class-alg-wc-msrp-core.php:901
+#: includes/class-alg-wc-msrp-core.php:1087
 #: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:123
 msgid "Action failed. Please refresh the page and retry."
 msgstr ""
@@ -310,7 +310,7 @@ msgstr ""
 msgid "Any"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:278
+#: includes/class-alg-wc-msrp-core.php:285
 #: includes/class-alg-wc-msrp.php:264
 #: includes/class-alg-wc-msrp.php:265
 #: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:363
@@ -319,34 +319,34 @@ msgstr ""
 msgid "MSRP"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:320
+#: includes/class-alg-wc-msrp-core.php:327
 #: includes/settings/class-alg-wc-msrp-settings-general.php:83
 msgid "Price suggested by the manufacturer"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:534
+#: includes/class-alg-wc-msrp-core.php:550
 #: includes/pro/class-alg-wc-msrp-pro-savings.php:122
 msgid "You save"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:625
+#: includes/class-alg-wc-msrp-core.php:641
 msgid "- No change -"
 msgstr ""
 
-#: includes/class-alg-wc-msrp-core.php:1018
+#: includes/class-alg-wc-msrp-core.php:1040
 msgid "This is lower than the price."
 msgstr ""
 
 #. Translators: %from%: Price.
-#: includes/class-alg-wc-msrp-core.php:1286
-#: includes/class-alg-wc-msrp-core.php:1318
+#: includes/class-alg-wc-msrp-core.php:1311
+#: includes/class-alg-wc-msrp-core.php:1343
 #: includes/settings/class-alg-wc-msrp-settings-admin-advanced.php:422
 #, php-format
 msgid "From %from%"
 msgstr ""
 
 #. Translators: %1$s: Price from, %2$s: Price to.
-#: includes/class-alg-wc-msrp-core.php:1292
+#: includes/class-alg-wc-msrp-core.php:1317
 #, php-format
 msgctxt "Price range: from-to"
 msgid "%1$s &ndash; %2$s"

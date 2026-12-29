@@ -3,7 +3,7 @@ Contributors: wpcodefactory, anbinder, karzin, omardabbas, kousikmukherjeeli, ae
 Tags: msrp, rrp, marketing, sales, promotion
 Requires at least: 4.7
 Tested up to: 7.2
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -206,6 +206,12 @@ Yes. Use the WooCommerce product import with a column named MSRP or RRP.
 No, except for the bugs listed in the changelog. New options are off for existing stores.
 
 == Changelog ==
+
+= 2.2.1 - 29/12/2026 =
+* Fix - Savings are no longer shown when the MSRP is in another currency than the price. (Pro)
+* Fix - Variable products: the MSRP by country or currency of the product is used again for variations where it is empty. (Pro)
+* Fix - The MSRP column in the admin products list was empty when "Required user role(s)" was set. (Pro)
+* Fix - Classic cart: the MSRP and savings now follow the tax setting of the cart, not of the shop.
 
 = 2.2.0 - 28/12/2026 =
 * Fix - MSRP by currency was not shown at all. (Pro)
